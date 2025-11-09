@@ -12,5 +12,16 @@ export default defineConfig({
         host: process.env.REPLIT_DEV_DOMAIN
       }
     })
-  }
+  },
+  build: {
+    outDir: 'dist',
+    assetsDir: 'assets',
+    sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: undefined
+      }
+    }
+  },
+  publicDir: 'public'
 })
