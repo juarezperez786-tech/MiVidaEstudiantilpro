@@ -1486,40 +1486,6 @@
                 </div>
             </div>
 
-            <!-- Controles de Filtro y Búsqueda -->
-            <div class="card" style="margin-bottom: 1rem;">
-                <div style="display: flex; flex-direction: column; gap: 12px;">
-                    <div class="form-group" style="margin: 0;">
-                        <label style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; display: block;">
-                            🔍 Buscar en emociones
-                        </label>
-                        <input type="text" id="emotions-search" class="form-control" placeholder="Buscar por persona o descripción...">
-                    </div>
-                    
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                        <div class="form-group" style="margin: 0;">
-                            <label style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; display: block;">
-                                👤 Filtrar por persona
-                            </label>
-                            <select id="filter-person" class="form-control">
-                                <option value="">Todas las personas</option>
-                            </select>
-                        </div>
-                        
-                        <div class="form-group" style="margin: 0;">
-                            <label style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; display: block;">
-                                📅 Ordenar por
-                            </label>
-                            <select id="sort-emotions" class="form-control">
-                                <option value="date-desc">Más recientes</option>
-                                <option value="date-asc">Más antiguos</option>
-                                <option value="person">Persona (A-Z)</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
             <!-- Vista Cronológica -->
             <div id="emotions-timeline-view"></div>
 
@@ -3354,123 +3320,42 @@
 
         // ========== FUNCIONES PARA BIENESTAR ==========
         let currentView = 'timeline'; // 'timeline' o 'grouped'
-        let emotionsFilters = {
-            search: '',
-            person: '',
-            sort: 'date-desc'
-        };
 
         function populatePersonSelectsBienestar() {
             const select = document.getElementById('person-select-bienestar');
-            const filterSelect = document.getElementById('filter-person');
             if (!select) return;
             
             select.innerHTML = '<option value="">Selecciona una persona</option>';
-            if (filterSelect) {
-                filterSelect.innerHTML = '<option value="">Todas las personas</option>';
-            }
             
             appData.people.forEach(person => {
                 const option1 = document.createElement('option');
                 option1.value = person.name;
                 option1.textContent = `${person.emoji} ${person.name}`;
                 select.appendChild(option1);
-                
-                if (filterSelect) {
-                    const option2 = document.createElement('option');
-                    option2.value = person.name;
-                    option2.textContent = `${person.emoji} ${person.name}`;
-                    filterSelect.appendChild(option2);
-                }
             });
-        }
-
-        function getFilteredAndSortedEmotions() {
-            let filtered = [...appData.emotions];
-            
-            // Filtrar por búsqueda
-            if (emotionsFilters.search && emotionsFilters.search.trim() !== '') {
-                const search = emotionsFilters.search.toLowerCase().trim();
-                filtered = filtered.filter(emotion => {
-                    const person = (emotion.person || '').toLowerCase().trim();
-                    const desc = (emotion.description || '').toLowerCase().trim();
-                    const emotions = Array.isArray(emotion.emotions) ? emotion.emotions : [];
-                    
-                    const personMatch = person.includes(search);
-                    const descMatch = desc.includes(search);
-                    const emotionMatch = emotions.some(e => (e || '').toLowerCase().includes(search));
-                    
-                    return personMatch || descMatch || emotionMatch;
-                });
-            }
-            
-            // Filtrar por persona (coincidencia exacta normalizada)
-            if (emotionsFilters.person && emotionsFilters.person.trim() !== '') {
-                const selectedPerson = emotionsFilters.person.trim().toLowerCase();
-                filtered = filtered.filter(emotion => {
-                    const person = (emotion.person || '').trim().toLowerCase();
-                    return person === selectedPerson;
-                });
-            }
-            
-            // Ordenar (con orden estable usando comparaciones seguras)
-            if (emotionsFilters.sort === 'date-desc') {
-                filtered.sort((a, b) => {
-                    const dateA = new Date(a.date || 0);
-                    const dateB = new Date(b.date || 0);
-                    const dateCompare = dateB - dateA;
-                    if (dateCompare !== 0) return dateCompare;
-                    
-                    const idA = String(a.id || '');
-                    const idB = String(b.id || '');
-                    return idB.localeCompare(idA);
-                });
-            } else if (emotionsFilters.sort === 'date-asc') {
-                filtered.sort((a, b) => {
-                    const dateA = new Date(a.date || 0);
-                    const dateB = new Date(b.date || 0);
-                    const dateCompare = dateA - dateB;
-                    if (dateCompare !== 0) return dateCompare;
-                    
-                    const idA = String(a.id || '');
-                    const idB = String(b.id || '');
-                    return idA.localeCompare(idB);
-                });
-            } else if (emotionsFilters.sort === 'person') {
-                filtered.sort((a, b) => {
-                    const personA = (a.person || '').trim();
-                    const personB = (b.person || '').trim();
-                    const nameCompare = personA.localeCompare(personB);
-                    if (nameCompare !== 0) return nameCompare;
-                    
-                    const dateA = new Date(a.date || 0);
-                    const dateB = new Date(b.date || 0);
-                    return dateB - dateA;
-                });
-            }
-            
-            return filtered;
         }
 
         function renderEmotionsTimelineView() {
             const container = document.getElementById('emotions-timeline-view');
             if (!container) return;
             
-            const filteredEmotions = getFilteredAndSortedEmotions();
+            const sortedEmotions = [...appData.emotions].sort((a, b) => {
+                return new Date(b.date) - new Date(a.date);
+            });
             
-            if (filteredEmotions.length === 0) {
+            if (sortedEmotions.length === 0) {
                 container.innerHTML = `
                     <div class="card">
                         <div class="empty-state">
                             <div class="empty-icon">💭</div>
-                            <p>${appData.emotions.length === 0 ? 'No has registrado emociones aún' : 'No se encontraron emociones con estos filtros'}</p>
+                            <p>No has registrado emociones aún</p>
                         </div>
                     </div>
                 `;
                 return;
             }
             
-            container.innerHTML = filteredEmotions.map(emotion => {
+            container.innerHTML = sortedEmotions.map(emotion => {
                 const person = appData.people.find(p => p.name === emotion.person);
                 const emoji = person ? person.emoji : '👤';
                 
@@ -3519,14 +3404,12 @@
             const container = document.getElementById('emotions-grouped-view');
             if (!container) return;
             
-            const filteredEmotions = getFilteredAndSortedEmotions();
-            
-            if (filteredEmotions.length === 0) {
+            if (appData.emotions.length === 0) {
                 container.innerHTML = `
                     <div class="card">
                         <div class="empty-state">
                             <div class="empty-icon">💭</div>
-                            <p>${appData.emotions.length === 0 ? 'No has registrado emociones aún' : 'No se encontraron emociones con estos filtros'}</p>
+                            <p>No has registrado emociones aún</p>
                         </div>
                     </div>
                 `;
@@ -3535,7 +3418,7 @@
             
             // Agrupar por persona
             const groupedByPerson = {};
-            filteredEmotions.forEach(emotion => {
+            appData.emotions.forEach(emotion => {
                 if (!groupedByPerson[emotion.person]) {
                     groupedByPerson[emotion.person] = [];
                 }
@@ -3661,41 +3544,7 @@
         }
 
         function setupEmotionsFilters() {
-            const searchInput = document.getElementById('emotions-search');
-            const filterPerson = document.getElementById('filter-person');
-            const sortSelect = document.getElementById('sort-emotions');
             const toggleViewBtn = document.getElementById('toggle-view-btn');
-            
-            if (searchInput) {
-                // Remover listener anterior si existe
-                const newSearchInput = searchInput.cloneNode(true);
-                searchInput.parentNode.replaceChild(newSearchInput, searchInput);
-                
-                newSearchInput.addEventListener('input', function() {
-                    emotionsFilters.search = this.value;
-                    renderEmotionsHistoryBienestar();
-                });
-            }
-            
-            if (filterPerson) {
-                const newFilterPerson = filterPerson.cloneNode(true);
-                filterPerson.parentNode.replaceChild(newFilterPerson, filterPerson);
-                
-                newFilterPerson.addEventListener('change', function() {
-                    emotionsFilters.person = this.value;
-                    renderEmotionsHistoryBienestar();
-                });
-            }
-            
-            if (sortSelect) {
-                const newSortSelect = sortSelect.cloneNode(true);
-                sortSelect.parentNode.replaceChild(newSortSelect, sortSelect);
-                
-                newSortSelect.addEventListener('change', function() {
-                    emotionsFilters.sort = this.value;
-                    renderEmotionsHistoryBienestar();
-                });
-            }
             
             if (toggleViewBtn) {
                 const newToggleBtn = toggleViewBtn.cloneNode(true);
