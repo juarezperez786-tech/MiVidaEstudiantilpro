@@ -4,6 +4,17 @@ This is a mobile-first web application called "Mi Vida UPMH" built as a static f
 
 ## Recent Changes (November 2025)
 
+### Corrección de Filtros de Emociones (Noviembre 9, 2025)
+- **Problema Resuelto**: Filtros de búsqueda, filtrado por persona y ordenamiento en la sección Bienestar no funcionaban correctamente
+- **Mejoras Implementadas**:
+  - **Búsqueda Robusta**: Manejo seguro de campos undefined/null (person, description, emotions) con defaults a strings vacíos
+  - **Filtro por Persona**: Implementada coincidencia exacta con normalización (lowercase + trim) en ambos lados de la comparación
+  - **Ordenamiento Estable**: Uso de localeCompare para comparaciones de strings en lugar de aritmética numérica, evitando NaN en IDs no numéricos
+  - **Tie-breakers Determinísticos**: Criterios secundarios de ordenamiento para mantener orden consistente
+  - **Validación de Arrays**: Verificación de que emotion.emotions sea un array antes de iterar
+- **Decisión Arquitectural**: Programación defensiva con guardias contra valores faltantes para prevenir crashes en datos importados o corruptos
+- **Resultado**: Todos los filtros (búsqueda, persona, ordenamiento) funcionan correctamente con cualquier combinación de datos
+
 ### Implementación Profesional de PWA (Noviembre 9, 2025 - Actualización)
 - **Decisión Arquitectural**: Re-implementada PWA con enfoque profesional y controlado, basado en las mejores prácticas de 2025
 - **Archivos Creados**: 
