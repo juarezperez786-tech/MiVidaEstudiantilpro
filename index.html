@@ -3666,32 +3666,42 @@
             const sortSelect = document.getElementById('sort-emotions');
             const toggleViewBtn = document.getElementById('toggle-view-btn');
             
-            if (searchInput && !searchInput.dataset.listenerAttached) {
-                searchInput.addEventListener('input', function() {
+            if (searchInput) {
+                // Remover listener anterior si existe
+                const newSearchInput = searchInput.cloneNode(true);
+                searchInput.parentNode.replaceChild(newSearchInput, searchInput);
+                
+                newSearchInput.addEventListener('input', function() {
                     emotionsFilters.search = this.value;
                     renderEmotionsHistoryBienestar();
                 });
-                searchInput.dataset.listenerAttached = 'true';
             }
             
-            if (filterPerson && !filterPerson.dataset.listenerAttached) {
-                filterPerson.addEventListener('change', function() {
+            if (filterPerson) {
+                const newFilterPerson = filterPerson.cloneNode(true);
+                filterPerson.parentNode.replaceChild(newFilterPerson, filterPerson);
+                
+                newFilterPerson.addEventListener('change', function() {
                     emotionsFilters.person = this.value;
                     renderEmotionsHistoryBienestar();
                 });
-                filterPerson.dataset.listenerAttached = 'true';
             }
             
-            if (sortSelect && !sortSelect.dataset.listenerAttached) {
-                sortSelect.addEventListener('change', function() {
+            if (sortSelect) {
+                const newSortSelect = sortSelect.cloneNode(true);
+                sortSelect.parentNode.replaceChild(newSortSelect, sortSelect);
+                
+                newSortSelect.addEventListener('change', function() {
                     emotionsFilters.sort = this.value;
                     renderEmotionsHistoryBienestar();
                 });
-                sortSelect.dataset.listenerAttached = 'true';
             }
             
-            if (toggleViewBtn && !toggleViewBtn.dataset.listenerAttached) {
-                toggleViewBtn.addEventListener('click', function() {
+            if (toggleViewBtn) {
+                const newToggleBtn = toggleViewBtn.cloneNode(true);
+                toggleViewBtn.parentNode.replaceChild(newToggleBtn, toggleViewBtn);
+                
+                newToggleBtn.addEventListener('click', function() {
                     const timelineView = document.getElementById('emotions-timeline-view');
                     const groupedView = document.getElementById('emotions-grouped-view');
                     
@@ -3709,7 +3719,6 @@
                         renderEmotionsTimelineView();
                     }
                 });
-                toggleViewBtn.dataset.listenerAttached = 'true';
             }
         }
 
