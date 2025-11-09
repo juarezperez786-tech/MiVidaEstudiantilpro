@@ -1111,6 +1111,186 @@
             }
         }
 
+        /* Tutorial de Bienvenida */
+        .tutorial-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tutorial-content {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            animation: tutorialSlideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        @keyframes tutorialSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .tutorial-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .tutorial-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tutorial-description {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .tutorial-features {
+            text-align: left;
+            margin-bottom: 2rem;
+            background: var(--bg-primary);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .tutorial-feature {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1rem;
+            padding: 0.8rem;
+            background: var(--glass-bg);
+            border-radius: 12px;
+            transition: var(--transition);
+        }
+
+        .tutorial-feature:hover {
+            transform: translateX(5px);
+            background: rgba(106, 17, 203, 0.1);
+        }
+
+        .tutorial-feature:last-child {
+            margin-bottom: 0;
+        }
+
+        .tutorial-feature-icon {
+            font-size: 1.5rem;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .tutorial-feature-text {
+            flex: 1;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .tutorial-progress {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .tutorial-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--border-color);
+            transition: var(--transition);
+        }
+
+        .tutorial-dot.active {
+            background: var(--primary-color);
+            width: 30px;
+            border-radius: 5px;
+        }
+
+        .tutorial-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+        }
+
+        .tutorial-btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1rem;
+            min-height: 48px;
+        }
+
+        .tutorial-btn-skip {
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .tutorial-btn-skip:hover {
+            background: var(--border-color);
+        }
+
+        .tutorial-btn-next {
+            background: var(--gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(106, 17, 203, 0.3);
+        }
+
+        .tutorial-btn-next:hover {
+            box-shadow: 0 8px 25px rgba(106, 17, 203, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .tutorial-btn-next:active {
+            transform: translateY(0);
+        }
+
     </style>
 </head>
 <body>
@@ -1136,6 +1316,33 @@
 
     <!-- Notificación -->
     <div class="notification" id="notification"></div>
+
+    <!-- Tutorial de Bienvenida -->
+    <div class="tutorial-overlay" id="tutorial-overlay">
+        <div class="tutorial-content">
+            <div class="tutorial-icon" id="tutorial-icon">👋</div>
+            <h2 class="tutorial-title" id="tutorial-title">¡Bienvenido a Mi Vida UPMH!</h2>
+            <p class="tutorial-description" id="tutorial-description">
+                Tu asistente personal para organizar tu vida universitaria
+            </p>
+            
+            <div class="tutorial-features" id="tutorial-features">
+                <!-- Las características se cargarán dinámicamente -->
+            </div>
+
+            <div class="tutorial-progress" id="tutorial-progress">
+                <div class="tutorial-dot active"></div>
+                <div class="tutorial-dot"></div>
+                <div class="tutorial-dot"></div>
+                <div class="tutorial-dot"></div>
+            </div>
+
+            <div class="tutorial-buttons">
+                <button class="tutorial-btn tutorial-btn-skip" id="tutorial-skip">Omitir</button>
+                <button class="tutorial-btn tutorial-btn-next" id="tutorial-next">Siguiente →</button>
+            </div>
+        </div>
+    </div>
 
     <main class="container">
         <!-- Sección de Inicio -->
@@ -1760,6 +1967,7 @@
             setupEventListeners();
             renderAllData();
             setupGlobalDeleteListeners();
+            initializeTutorial();
         });
 
         // Event delegation global para todos los botones de eliminar
@@ -3692,6 +3900,126 @@
                     closeAllModals();
                 }
             });
+        });
+
+        // ========== SISTEMA DE TUTORIAL ==========
+        const tutorialSteps = [
+            {
+                icon: '👋',
+                title: '¡Bienvenido a Mi Vida UPMH!',
+                description: 'Tu asistente personal para organizar tu vida universitaria',
+                features: [
+                    { icon: '📚', text: 'Organiza tus tareas y proyectos académicos' },
+                    { icon: '📅', text: 'Gestiona tu horario de clases' },
+                    { icon: '📊', text: 'Monitorea tu progreso académico' },
+                    { icon: '❤️', text: 'Cuida tu bienestar emocional' }
+                ]
+            },
+            {
+                icon: '📝',
+                title: 'Gestiona tus Tareas',
+                description: 'Nunca olvides una entrega importante',
+                features: [
+                    { icon: '➕', text: 'Crea tareas con fechas límite y prioridades' },
+                    { icon: '✅', text: 'Marca tareas como completadas' },
+                    { icon: '🔴', text: 'Organiza por prioridad: Alta, Media, Baja' },
+                    { icon: '📱', text: 'Accede desde cualquier dispositivo' }
+                ]
+            },
+            {
+                icon: '📚',
+                title: 'Tu Horario y Calificaciones',
+                description: 'Todo tu semestre en un solo lugar',
+                features: [
+                    { icon: '🗓️', text: 'Registra tu horario de clases semanal' },
+                    { icon: '📊', text: 'Registra calificaciones por materia' },
+                    { icon: '🎯', text: 'Calcula tu promedio automáticamente' },
+                    { icon: '⏰', text: 'Ve cuál es tu próxima clase' }
+                ]
+            },
+            {
+                icon: '🎉',
+                title: '¡Listo para Comenzar!',
+                description: 'Empieza a organizar tu vida universitaria ahora',
+                features: [
+                    { icon: '🏠', text: 'Explora desde el inicio para ver todas las funciones' },
+                    { icon: '➕', text: 'Usa los botones + para agregar contenido' },
+                    { icon: '⚙️', text: 'Personaliza en Ajustes (icono de engranaje)' },
+                    { icon: '🌙', text: 'Activa el modo oscuro si lo prefieres' }
+                ]
+            }
+        ];
+
+        let currentTutorialStep = 0;
+
+        function initializeTutorial() {
+            const hasSeenTutorial = localStorage.getItem('hasSeenTutorial');
+            
+            if (!hasSeenTutorial) {
+                setTimeout(() => {
+                    showTutorial();
+                }, 800);
+            }
+        }
+
+        function showTutorial() {
+            const overlay = document.getElementById('tutorial-overlay');
+            overlay.style.display = 'flex';
+            currentTutorialStep = 0;
+            updateTutorialContent();
+        }
+
+        function updateTutorialContent() {
+            const step = tutorialSteps[currentTutorialStep];
+            
+            document.getElementById('tutorial-icon').textContent = step.icon;
+            document.getElementById('tutorial-title').textContent = step.title;
+            document.getElementById('tutorial-description').textContent = step.description;
+            
+            const featuresContainer = document.getElementById('tutorial-features');
+            featuresContainer.innerHTML = step.features.map(feature => `
+                <div class="tutorial-feature">
+                    <div class="tutorial-feature-icon">${feature.icon}</div>
+                    <div class="tutorial-feature-text">${feature.text}</div>
+                </div>
+            `).join('');
+            
+            // Actualizar puntos de progreso
+            const dots = document.querySelectorAll('.tutorial-dot');
+            dots.forEach((dot, index) => {
+                if (index === currentTutorialStep) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+            
+            // Actualizar botón siguiente
+            const nextBtn = document.getElementById('tutorial-next');
+            if (currentTutorialStep === tutorialSteps.length - 1) {
+                nextBtn.textContent = '¡Comenzar! 🚀';
+            } else {
+                nextBtn.textContent = 'Siguiente →';
+            }
+        }
+
+        function closeTutorial() {
+            const overlay = document.getElementById('tutorial-overlay');
+            overlay.style.display = 'none';
+            localStorage.setItem('hasSeenTutorial', 'true');
+            showNotification('¡Bienvenido! Explora todas las funciones 🎉');
+        }
+
+        // Event listeners para el tutorial
+        document.getElementById('tutorial-skip')?.addEventListener('click', closeTutorial);
+        
+        document.getElementById('tutorial-next')?.addEventListener('click', function() {
+            if (currentTutorialStep < tutorialSteps.length - 1) {
+                currentTutorialStep++;
+                updateTutorialContent();
+            } else {
+                closeTutorial();
+            }
         });
 
         // Registrar Service Worker para PWA
