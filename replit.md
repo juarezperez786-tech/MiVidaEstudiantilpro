@@ -4,15 +4,25 @@ This is a mobile-first web application called "Mi Vida UPMH" built as a static f
 
 ## Recent Changes (November 2025)
 
-### Eliminación Completa de PWA y Service Worker (Noviembre 9, 2025)
-- **Decisión Arquitectural**: Eliminado COMPLETAMENTE todo el código relacionado con PWA y Service Worker para evitar interferencias con la navegación
-- **Archivos Eliminados**: sw.js, manifest.json, y todas las referencias a estos archivos en HTML
-- **Código Eliminado**: Todo el JavaScript relacionado con registro de Service Worker, banner de instalación PWA, y eventos de instalación
-- **CSS Eliminado**: Todos los estilos relacionados con banner de instalación y barra de progreso de instalación
-- **Configuración HMR Portable**: Vite ahora usa configuración HMR condicional que solo se activa en Replit (`REPLIT_DEV_DOMAIN`) usando spread operator, permitiendo que funcione en desarrollo local, GitHub Pages, y otros entornos sin problemas de WebSocket
-- **Beneficios**: La aplicación ahora es más simple, sin capas de caché complejas, garantizando navegación confiable en todos los entornos (Replit, local, GitHub Pages, dispositivos móviles)
-- **Arquitectura Simplificada**: La aplicación ahora es puramente una SPA estática con vanilla JavaScript, sin PWA features
-- **Nota**: PWA features pueden ser re-agregadas en el futuro si se necesitan específicamente para producción
+### Implementación Profesional de PWA (Noviembre 9, 2025 - Actualización)
+- **Decisión Arquitectural**: Re-implementada PWA con enfoque profesional y controlado, basado en las mejores prácticas de 2025
+- **Archivos Creados**: 
+  - `public/manifest.json`: Configuración PWA completa con iconos, shortcuts, y metadata
+  - `public/sw.js`: Service Worker con estrategia de caching híbrida (Cache First para assets, Network First para contenido dinámico)
+  - `public/offline.html`: Página de fallback profesional cuando no hay conexión
+  - `public/icons/`: Iconos generados profesionalmente en múltiples tamaños (192x192, 512x512, maskable)
+- **Meta Tags Agregados**: Links al manifest, apple-touch-icons, y favicons en múltiples tamaños
+- **Service Worker Inteligente**: 
+  - Precaching controlado de assets estáticos críticos
+  - Estrategia Cache First para imágenes, CSS, JS y fuentes
+  - Estrategia Network First con fallback a cache para navegación
+  - Página offline personalizada cuando falla la red
+  - Limpieza automática de caches viejos
+  - Notificación al usuario cuando hay actualizaciones disponibles
+- **Configuración Vite Mejorada**: Configuración de build y publicDir para manejo correcto de archivos PWA
+- **Instalabilidad**: La app ahora se puede instalar como app nativa en Android, iOS, Windows, Mac y Linux
+- **Shortcuts**: Accesos rápidos a secciones clave (Tareas, Horario) desde el launcher del sistema
+- **Estabilidad**: Service Worker no interfiere con HMR ni con navegación, usando filtros específicos para requests
 
 ### Optimizaciones Móviles para Android e iOS
 - **Touch Events Optimizados**: Agregado soporte nativo para touchstart/touchend con feedback visual

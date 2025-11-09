@@ -56,30 +56,33 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  const isViteDevRequest = url.pathname.includes('/@vite') || 
+                          url.pathname.includes('/__vite') || 
+                          url.pathname.includes('.hot-update') ||
+                          url.searchParams.has('import') ||
+                          url.searchParams.has('t');
+
+  if (isViteDevRequest) {
+    return;
+  }
+
   if (request.mode === 'navigate') {
     event.respondWith(
-      caches.match(request)
-        .then((cachedResponse) => {
-          if (cachedResponse) {
-            return cachedResponse;
-          }
-          return fetch(request)
-            .then((networkResponse) => {
-              return caches.open(DYNAMIC_CACHE).then((cache) => {
-                cache.put(request, networkResponse.clone());
-                return networkResponse;
-              });
-            })
-            .catch(() => caches.match('/offline.html'));
+      fetch(request)
+        .then((networkResponse) => {
+          return caches.open(DYNAMIC_CACHE).then((cache) => {
+            cache.put(request, networkResponse.clone());
+            return networkResponse;
+          });
         })
+        .catch(() => caches.match(request).then(cachedResponse => {
+          return cachedResponse || caches.match('/offline.html');
+        }))
     );
     return;
   }
 
-  if (request.destination === 'image' || 
-      request.destination === 'style' || 
-      request.destination === 'script' ||
-      request.destination === 'font') {
+  if (request.destination === 'image' || request.destination === 'font') {
     event.respondWith(
       caches.match(request).then((cachedResponse) => {
         if (cachedResponse) {
@@ -99,6 +102,23 @@ self.addEventListener('fetch', (event) => {
           return cachedResponse || new Response('', { status: 404 });
         });
       })
+    );
+    return;
+  }
+
+  if (request.destination === 'style' || request.destination === 'script') {
+    event.respondWith(
+      fetch(request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const clonedResponse = networkResponse.clone();
+            caches.open(DYNAMIC_CACHE).then((cache) => {
+              cache.put(request, clonedResponse);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match(request))
     );
     return;
   }
