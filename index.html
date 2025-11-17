@@ -3687,49 +3687,538 @@
                     return;
                 }
 
-                const emotionCounts = {};
-                const personEmotions = {};
-
-                appData.emotions.forEach(emotion => {
-                    if (!personEmotions[emotion.person]) {
-                        personEmotions[emotion.person] = [];
-                    }
-                    personEmotions[emotion.person].push(...emotion.emotions);
-
-                    emotion.emotions.forEach(e => {
-                        emotionCounts[e] = (emotionCounts[e] || 0) + 1;
-                    });
-                });
-
-                const dominantEmotion = Object.keys(emotionCounts).reduce((a, b) => 
-                    emotionCounts[a] > emotionCounts[b] ? a : b
-                );
-
-                const recommendations = {
-                    'Alegría': 'Mantén el contacto frecuente con estas personas. Las relaciones positivas son clave para tu bienestar.',
-                    'Tristeza': 'Considera hablar sobre tus sentimientos con alguien de confianza o un profesional.',
-                    'Enojo': 'Toma tiempo para reflexionar sobre lo que te molesta. La comunicación asertiva puede ayudar.',
-                    'Amor': 'Cultiva estas relaciones especiales. El amor es fundamental para nuestra salud emocional.',
-                    'Frustración': 'Identifica las causas y busca soluciones prácticas. A veces, un cambio de perspectiva ayuda.',
-                    'Confianza': 'Las relaciones basadas en confianza son valiosas. Continúa siendo honesto y leal.'
-                };
-
-                const analysisHTML = `
-                    <div class="analysis-result">
-                        <h4>Análisis de tus Relaciones 📊</h4>
-                        <p><strong>Emoción predominante:</strong> ${dominantEmotion}</p>
-                        <p><strong>Total de registros:</strong> ${appData.emotions.length}</p>
-                        <p><strong>Personas registradas:</strong> ${Object.keys(personEmotions).length}</p>
-                    </div>
-                    <div class="recommendation">
-                        <h4>Recomendación 💡</h4>
-                        <p>${recommendations[dominantEmotion] || 'Continúa registrando tus emociones para obtener mejores insights.'}</p>
-                    </div>
-                `;
-
-                resultContainer.innerHTML = analysisHTML;
+                // Realizar análisis profesional completo
+                const analysis = analyzeRelationshipsProfessionally();
+                
+                resultContainer.innerHTML = analysis;
                 showNotification('Análisis completado ✨');
             });
+        }
+
+        // ========== SISTEMA DE ANÁLISIS PROFESIONAL DE RELACIONES ==========
+        function analyzeRelationshipsProfessionally() {
+            // Agrupar emociones por persona
+            const personEmotions = {};
+            appData.emotions.forEach(emotion => {
+                if (!personEmotions[emotion.person]) {
+                    personEmotions[emotion.person] = {
+                        emotions: [],
+                        dates: [],
+                        descriptions: [],
+                        relation: appData.people.find(p => p.name === emotion.person)?.relation || 'Desconocido'
+                    };
+                }
+                personEmotions[emotion.person].emotions.push(...emotion.emotions);
+                personEmotions[emotion.person].dates.push(new Date(emotion.date));
+                personEmotions[emotion.person].descriptions.push(emotion.description);
+            });
+
+            // Análisis global
+            const globalAnalysis = analyzeGlobalEmotionalHealth(personEmotions);
+            
+            // Análisis individual por persona
+            const individualAnalyses = Object.keys(personEmotions).map(person => {
+                return analyzeIndividualRelationship(person, personEmotions[person]);
+            });
+
+            // Generar HTML del análisis
+            return generateProfessionalAnalysisHTML(globalAnalysis, individualAnalyses);
+        }
+
+        function analyzeGlobalEmotionalHealth(personEmotions) {
+            const allEmotions = [];
+            Object.values(personEmotions).forEach(data => {
+                allEmotions.push(...data.emotions);
+            });
+
+            // Clasificar emociones
+            const positiveEmotions = ['Alegría', 'Amor', 'Confianza'];
+            const negativeEmotions = ['Tristeza', 'Enojo', 'Frustración'];
+            
+            const positiveCount = allEmotions.filter(e => positiveEmotions.includes(e)).length;
+            const negativeCount = allEmotions.filter(e => negativeEmotions.includes(e)).length;
+            const totalEmotions = allEmotions.length;
+
+            const positivePercentage = Math.round((positiveCount / totalEmotions) * 100);
+            const negativePercentage = Math.round((negativeCount / totalEmotions) * 100);
+
+            // Calcular salud emocional general (0-100)
+            const emotionalHealthScore = Math.round(
+                (positiveCount * 2 - negativeCount * 0.5) / totalEmotions * 50 + 50
+            );
+
+            // Determinar nivel de bienestar
+            let wellbeingLevel = '';
+            let wellbeingColor = '';
+            let wellbeingIcon = '';
+            
+            if (emotionalHealthScore >= 80) {
+                wellbeingLevel = 'Excelente';
+                wellbeingColor = 'var(--success-color)';
+                wellbeingIcon = '🌟';
+            } else if (emotionalHealthScore >= 60) {
+                wellbeingLevel = 'Bueno';
+                wellbeingColor = 'var(--primary-color)';
+                wellbeingIcon = '😊';
+            } else if (emotionalHealthScore >= 40) {
+                wellbeingLevel = 'Regular';
+                wellbeingColor = 'var(--warning-color)';
+                wellbeingIcon = '😐';
+            } else {
+                wellbeingLevel = 'Necesita atención';
+                wellbeingColor = 'var(--danger-color)';
+                wellbeingIcon = '⚠️';
+            }
+
+            // Contar frecuencia de emociones
+            const emotionFrequency = {};
+            allEmotions.forEach(emotion => {
+                emotionFrequency[emotion] = (emotionFrequency[emotion] || 0) + 1;
+            });
+
+            const dominantEmotion = Object.keys(emotionFrequency).reduce((a, b) => 
+                emotionFrequency[a] > emotionFrequency[b] ? a : b
+            );
+
+            return {
+                totalEmotions,
+                totalPeople: Object.keys(personEmotions).length,
+                positivePercentage,
+                negativePercentage,
+                emotionalHealthScore,
+                wellbeingLevel,
+                wellbeingColor,
+                wellbeingIcon,
+                dominantEmotion,
+                emotionFrequency
+            };
+        }
+
+        function analyzeIndividualRelationship(personName, data) {
+            const { emotions, dates, descriptions, relation } = data;
+            
+            // Análisis de frecuencia emocional
+            const emotionCounts = {};
+            emotions.forEach(e => {
+                emotionCounts[e] = (emotionCounts[e] || 0) + 1;
+            });
+
+            const dominantEmotion = Object.keys(emotionCounts).reduce((a, b) => 
+                emotionCounts[a] > emotionCounts[b] ? a : b
+            );
+
+            // Clasificar emociones
+            const positiveEmotions = ['Alegría', 'Amor', 'Confianza'];
+            const negativeEmotions = ['Tristeza', 'Enojo', 'Frustración'];
+            
+            const positiveCount = emotions.filter(e => positiveEmotions.includes(e)).length;
+            const negativeCount = emotions.filter(e => negativeEmotions.includes(e)).length;
+
+            // Calcular índice de salud relacional (0-100)
+            const relationshipHealthIndex = Math.round(
+                (positiveCount * 2 - negativeCount * 0.5) / emotions.length * 50 + 50
+            );
+
+            // Analizar tendencia temporal
+            const sortedDates = dates.sort((a, b) => a - b);
+            const recentEmotions = emotions.slice(-3); // Últimas 3 emociones
+            const recentPositive = recentEmotions.filter(e => positiveEmotions.includes(e)).length;
+            const recentNegative = recentEmotions.filter(e => negativeEmotions.includes(e)).length;
+
+            let trend = 'Estable';
+            let trendIcon = '➡️';
+            if (recentPositive > recentNegative) {
+                trend = 'Mejorando';
+                trendIcon = '📈';
+            } else if (recentNegative > recentPositive) {
+                trend = 'Deteriorando';
+                trendIcon = '📉';
+            }
+
+            // Generar diagnóstico y recomendaciones específicas
+            const diagnosis = generateDiagnosis(dominantEmotion, relationshipHealthIndex, relation, trend);
+            const recommendations = generateRecommendations(dominantEmotion, relationshipHealthIndex, relation, trend, emotionCounts);
+            const actionPlan = generateActionPlan(dominantEmotion, relationshipHealthIndex, relation, trend);
+
+            return {
+                personName,
+                relation,
+                emotionCounts,
+                dominantEmotion,
+                positiveCount,
+                negativeCount,
+                relationshipHealthIndex,
+                trend,
+                trendIcon,
+                totalRegistries: emotions.length,
+                diagnosis,
+                recommendations,
+                actionPlan
+            };
+        }
+
+        function generateDiagnosis(dominantEmotion, healthIndex, relation, trend) {
+            const diagnoses = {
+                'Alegría': {
+                    high: `Esta relación es una fuente importante de felicidad y energía positiva en tu vida. El alto nivel de alegría indica una conexión saludable y mutuamente beneficiosa.`,
+                    medium: `Experimentas momentos de alegría con esta persona, aunque la relación podría profundizarse. Hay potencial para mayor conexión emocional.`,
+                    low: `Aunque hay momentos de alegría, predominan otras emociones. Es importante evaluar qué está limitando la expresión de felicidad en esta relación.`
+                },
+                'Amor': {
+                    high: `Esta es una relación profundamente significativa y emocionalmente rica. El nivel de amor registrado sugiere un vínculo fuerte y estable.`,
+                    medium: `Existe un afecto genuino, pero puede haber áreas de la relación que necesiten mayor atención y cuidado para fortalecer el vínculo.`,
+                    low: `Aunque existe amor, otras emociones están dominando la dinámica relacional. Considera trabajar en la comunicación y conexión emocional.`
+                },
+                'Confianza': {
+                    high: `Has construido una base sólida de confianza mutua, fundamental para cualquier relación saludable. Este es un activo valioso que debes mantener.`,
+                    medium: `La confianza existe pero podría fortalecerse. Trabaja en la transparencia y consistencia para profundizar este aspecto.`,
+                    low: `La confianza parece limitada. Esto puede estar afectando la calidad y profundidad de la relación. Es crucial abordar este tema.`
+                },
+                'Tristeza': {
+                    high: `⚠️ ALERTA: Esta relación está generando un nivel significativo de tristeza. Es fundamental evaluar si la relación es sostenible en su estado actual.`,
+                    medium: `Hay momentos de tristeza que no deben ignorarse. Identifica las causas específicas y considera si son situacionales o estructurales.`,
+                    low: `Aunque aparece tristeza ocasionalmente, no parece ser el patrón dominante. Monitorea estas emociones para prevenir escalamiento.`
+                },
+                'Enojo': {
+                    high: `⚠️ ALERTA CRÍTICA: El nivel de enojo es preocupante y puede estar afectando tu bienestar emocional. Es necesario establecer límites claros o buscar apoyo profesional.`,
+                    medium: `El enojo recurrente indica conflictos no resueltos. Es esencial abordar las causas raíz antes de que la situación empeore.`,
+                    low: `Hay frustración ocasional, lo cual es normal en cualquier relación. Asegúrate de comunicar tus molestias de forma constructiva.`
+                },
+                'Frustración': {
+                    high: `⚠️ ATENCIÓN REQUERIDA: La frustración constante sugiere expectativas no cumplidas o falta de comunicación efectiva. Requiere intervención.`,
+                    medium: `Existen aspectos de la relación que te generan frustración. Identifica patrones específicos y busca soluciones concretas.`,
+                    low: `La frustración aparece esporádicamente. Trabaja en expresar tus necesidades y expectativas de manera clara.`
+                }
+            };
+
+            const level = healthIndex >= 70 ? 'high' : healthIndex >= 40 ? 'medium' : 'low';
+            const baseDiagnosis = diagnoses[dominantEmotion]?.[level] || 'Se requiere más información para un diagnóstico preciso.';
+            
+            let trendNote = '';
+            if (trend === 'Mejorando') {
+                trendNote = ' <strong style="color: var(--success-color);">📈 Tendencia Positiva:</strong> La relación muestra señales de mejora reciente.';
+            } else if (trend === 'Deteriorando') {
+                trendNote = ' <strong style="color: var(--danger-color);">📉 Tendencia Preocupante:</strong> Se observa un deterioro reciente que requiere atención inmediata.';
+            }
+
+            return baseDiagnosis + trendNote;
+        }
+
+        function generateRecommendations(dominantEmotion, healthIndex, relation, trend, emotionCounts) {
+            const recommendations = [];
+
+            // Recomendaciones basadas en la emoción dominante
+            const emotionBasedRecs = {
+                'Alegría': [
+                    '✅ <strong>Mantén la conexión:</strong> Programa tiempo de calidad regular con esta persona para fortalecer el vínculo positivo.',
+                    '✅ <strong>Expresa gratitud:</strong> Hazle saber a esta persona lo importante que es para ti y cómo valoras su presencia.',
+                    '✅ <strong>Crea rituales:</strong> Establece tradiciones o actividades recurrentes que ambos disfruten.'
+                ],
+                'Amor': [
+                    '💕 <strong>Cultiva la intimidad:</strong> Dedica tiempo para conversaciones profundas y conexión emocional auténtica.',
+                    '💕 <strong>Demuestra afecto:</strong> Expresa tu amor de manera verbal y con acciones consistentes.',
+                    '💕 <strong>Protege la relación:</strong> Establece límites saludables con terceros para preservar este vínculo especial.'
+                ],
+                'Confianza': [
+                    '🤝 <strong>Sé consistente:</strong> Mantén tu palabra y cumple tus compromisos para fortalecer la confianza mutua.',
+                    '🤝 <strong>Comunica abiertamente:</strong> Comparte tus pensamientos y sentimientos sin miedo al juicio.',
+                    '🤝 <strong>Respeta la vulnerabilidad:</strong> Cuando la otra persona se abra contigo, valora y protege esa confianza.'
+                ],
+                'Tristeza': [
+                    '⚠️ <strong>URGENTE - Identifica causas:</strong> Determina específicamente qué aspectos de la relación generan tristeza.',
+                    '⚠️ <strong>URGENTE - Evalúa viabilidad:</strong> Considera honestamente si esta relación es sostenible o si necesita cambios importantes.',
+                    '⚠️ <strong>Busca apoyo:</strong> Habla con un amigo de confianza o considera apoyo profesional para procesar estas emociones.',
+                    '⚠️ <strong>Establece límites:</strong> Protege tu bienestar emocional estableciendo límites claros si es necesario.'
+                ],
+                'Enojo': [
+                    '🚨 <strong>CRÍTICO - Comunicación asertiva:</strong> Expresa tus molestias de forma directa pero respetuosa, sin atacar.',
+                    '🚨 <strong>CRÍTICO - Identifica triggers:</strong> Reconoce qué situaciones específicas desencadenan tu enojo.',
+                    '🚨 <strong>Toma distancia temporal:</strong> Si el enojo es intenso, considera un tiempo de reflexión antes de actuar.',
+                    '🚨 <strong>Evalúa toxicidad:</strong> Si el enojo es constante, evalúa si la relación es tóxica y requiere distanciamiento.'
+                ],
+                'Frustración': [
+                    '⚡ <strong>Clarifica expectativas:</strong> Comunica claramente qué esperas de la relación y qué estás dispuesto a dar.',
+                    '⚡ <strong>Busca compromisos:</strong> Encuentra puntos medios donde ambos puedan sentirse satisfechos.',
+                    '⚡ <strong>Ajusta expectativas:</strong> A veces es necesario aceptar que la otra persona tiene limitaciones.',
+                    '⚡ <strong>Desarrolla paciencia:</strong> Los cambios en las relaciones toman tiempo y esfuerzo mutuo.'
+                ]
+            };
+
+            recommendations.push(...(emotionBasedRecs[dominantEmotion] || []));
+
+            // Recomendaciones basadas en el índice de salud
+            if (healthIndex < 40) {
+                recommendations.push(
+                    '🔴 <strong>ATENCIÓN CRÍTICA:</strong> Esta relación está afectando negativamente tu bienestar. Considera seriamente si es momento de establecer límites firmes o incluso alejarte temporalmente.',
+                    '🔴 <strong>Prioriza tu salud mental:</strong> No sacrifiques tu bienestar emocional por mantener una relación que te daña.'
+                );
+            } else if (healthIndex < 70) {
+                recommendations.push(
+                    '🟡 <strong>Trabajo necesario:</strong> Esta relación tiene potencial pero requiere esfuerzo consciente de ambas partes.',
+                    '🟡 <strong>Comunicación proactiva:</strong> Inicia conversaciones sobre cómo mejorar la dinámica relacional.'
+                );
+            }
+
+            // Recomendaciones basadas en la tendencia
+            if (trend === 'Deteriorando') {
+                recommendations.push(
+                    '📉 <strong>ACCIÓN INMEDIATA:</strong> La tendencia negativa requiere intervención urgente. Agenda una conversación honesta pronto.',
+                    '📉 <strong>No esperes más:</strong> Mientras más tiempo pase sin abordar el deterioro, más difícil será revertirlo.'
+                );
+            } else if (trend === 'Mejorando') {
+                recommendations.push(
+                    '📈 <strong>Continúa el impulso:</strong> Están en el camino correcto. Mantén las acciones que están generando mejora.',
+                    '📈 <strong>Reconoce el progreso:</strong> Celebra los avances pequeños para motivar la continuidad del cambio positivo.'
+                );
+            }
+
+            // Recomendaciones según tipo de relación
+            const relationBasedRecs = {
+                'Pareja': [
+                    '💑 <strong>Tiempo de calidad:</strong> Programa citas regulares sin distracciones (sin teléfonos).',
+                    '💑 <strong>Comunicación emocional:</strong> Comparte no solo lo que piensas, sino cómo te sientes.'
+                ],
+                'Amigo/a': [
+                    '👫 <strong>Reciprocidad:</strong> Asegúrate de que ambos están invirtiendo tiempo y esfuerzo similar en la amistad.',
+                    '👫 <strong>Actividades compartidas:</strong> Haz cosas juntos que ambos disfruten para fortalecer el vínculo.'
+                ],
+                'Familiar': [
+                    '👨‍👩‍👧‍👦 <strong>Límites saludables:</strong> El amor familiar no significa aceptar comportamientos dañinos.',
+                    '👨‍👩‍👧‍👦 <strong>Tradiciones familiares:</strong> Crea o mantén rituales que fortalezcan la unión familiar.'
+                ],
+                'Profesor/a': [
+                    '👨‍🏫 <strong>Profesionalismo:</strong> Mantén límites apropiados mientras cultivas una relación de respeto mutuo.',
+                    '👨‍🏫 <strong>Aprovecha la oportunidad:</strong> Esta relación puede ser clave para tu desarrollo académico y profesional.'
+                ]
+            };
+
+            if (relationBasedRecs[relation]) {
+                recommendations.push(...relationBasedRecs[relation]);
+            }
+
+            return recommendations.slice(0, 6); // Limitar a las 6 recomendaciones más importantes
+        }
+
+        function generateActionPlan(dominantEmotion, healthIndex, relation, trend) {
+            const actions = [];
+
+            // Plan de acción inmediata (próximas 24-48 horas)
+            if (healthIndex < 40 || (dominantEmotion === 'Enojo' && healthIndex < 60)) {
+                actions.push({
+                    timeframe: 'Próximas 24-48 horas',
+                    priority: 'URGENTE',
+                    icon: '🚨',
+                    color: 'var(--danger-color)',
+                    tasks: [
+                        'Toma tiempo para ti mismo/a y reflexiona sobre tus necesidades emocionales',
+                        'Escribe en un diario cómo te hace sentir específicamente esta relación',
+                        'Decide si necesitas establecer un límite o tener una conversación difícil',
+                        'Busca apoyo de un amigo de confianza o familiar para obtener perspectiva'
+                    ]
+                });
+            } else if (healthIndex < 70) {
+                actions.push({
+                    timeframe: 'Esta semana',
+                    priority: 'IMPORTANTE',
+                    icon: '⚡',
+                    color: 'var(--warning-color)',
+                    tasks: [
+                        'Identifica 2-3 situaciones específicas que te gustaría mejorar',
+                        'Practica cómo comunicarás tus necesidades de forma asertiva',
+                        'Agenda un momento tranquilo para hablar con esta persona',
+                        'Prepárate emocionalmente para escuchar también su perspectiva'
+                    ]
+                });
+            } else {
+                actions.push({
+                    timeframe: 'Esta semana',
+                    priority: 'MANTENER',
+                    icon: '✅',
+                    color: 'var(--success-color)',
+                    tasks: [
+                        'Expresa aprecio y gratitud hacia esta persona',
+                        'Planifica una actividad juntos que ambos disfruten',
+                        'Continúa invirtiendo tiempo de calidad en la relación',
+                        'Mantén abiertos los canales de comunicación'
+                    ]
+                });
+            }
+
+            // Plan de acción a corto plazo (próximas 2-4 semanas)
+            actions.push({
+                timeframe: 'Próximas 2-4 semanas',
+                priority: 'DESARROLLO',
+                icon: '🎯',
+                color: 'var(--primary-color)',
+                tasks: [
+                    `Evalúa si la ${relation.toLowerCase()} está evolucionando en la dirección que deseas`,
+                    'Registra tus emociones semanalmente para monitorear cambios',
+                    'Implementa al menos 2 de las recomendaciones sugeridas',
+                    'Observa si hay cambios positivos en la dinámica relacional'
+                ]
+            });
+
+            // Plan de acción a largo plazo (próximos 1-3 meses)
+            actions.push({
+                timeframe: 'Próximos 1-3 meses',
+                priority: 'VISIÓN',
+                icon: '🔮',
+                color: 'var(--secondary-color)',
+                tasks: [
+                    'Decide conscientemente si quieres mantener, profundizar o distanciarte de esta relación',
+                    'Si decides mantenerla, establece rituales o hábitos que la fortalezcan',
+                    'Reevalúa tus límites y ajústalos según tu crecimiento personal',
+                    'Celebra los avances o toma decisiones difíciles si no hay mejora'
+                ]
+            });
+
+            return actions;
+        }
+
+        function generateProfessionalAnalysisHTML(global, individuals) {
+            let html = `
+                <div style="margin-top: 1.5rem;">
+                    <!-- Resumen Ejecutivo -->
+                    <div style="background: var(--gradient); color: white; padding: 1.5rem; border-radius: 16px; margin-bottom: 1.5rem; box-shadow: 0 8px 24px rgba(106, 17, 203, 0.3);">
+                        <h3 style="margin: 0 0 1rem 0; font-size: 1.3rem;">📊 Resumen Ejecutivo de Bienestar Social</h3>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1rem;">
+                            <div style="background: rgba(255, 255, 255, 0.15); padding: 1rem; border-radius: 12px; backdrop-filter: blur(10px);">
+                                <div style="font-size: 2rem; font-weight: 700;">${global.emotionalHealthScore}/100</div>
+                                <div style="font-size: 0.85rem; opacity: 0.95;">Índice de Salud Emocional</div>
+                            </div>
+                            <div style="background: rgba(255, 255, 255, 0.15); padding: 1rem; border-radius: 12px; backdrop-filter: blur(10px);">
+                                <div style="font-size: 2rem;">${global.wellbeingIcon}</div>
+                                <div style="font-size: 0.85rem; opacity: 0.95;">Estado: ${global.wellbeingLevel}</div>
+                            </div>
+                        </div>
+                        <div style="background: rgba(255, 255, 255, 0.15); padding: 1rem; border-radius: 12px; backdrop-filter: blur(10px);">
+                            <div style="font-size: 0.9rem; margin-bottom: 0.5rem; opacity: 0.95;">Distribución Emocional</div>
+                            <div style="display: flex; gap: 1rem;">
+                                <div style="flex: 1;">
+                                    <div style="font-size: 1.4rem; font-weight: 700;">${global.positivePercentage}%</div>
+                                    <div style="font-size: 0.75rem;">Positivas</div>
+                                </div>
+                                <div style="flex: 1;">
+                                    <div style="font-size: 1.4rem; font-weight: 700;">${global.negativePercentage}%</div>
+                                    <div style="font-size: 0.75rem;">Negativas</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Análisis Individual por Persona -->
+                    <h3 style="margin: 2rem 0 1rem 0; font-size: 1.2rem; color: var(--text-primary);">👥 Análisis Individual de Relaciones</h3>
+            `;
+
+            individuals.forEach((person, index) => {
+                const healthColor = person.relationshipHealthIndex >= 70 ? 'var(--success-color)' : 
+                                   person.relationshipHealthIndex >= 40 ? 'var(--warning-color)' : 'var(--danger-color)';
+
+                html += `
+                    <div style="background: var(--glass-bg); backdrop-filter: blur(10px); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; border: 1px solid var(--glass-border); box-shadow: var(--card-shadow);">
+                        <!-- Encabezado de la Persona -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 2px solid var(--border-color);">
+                            <div>
+                                <h4 style="margin: 0 0 0.3rem 0; font-size: 1.2rem; color: var(--text-primary);">${person.personName}</h4>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary);">${person.relation} • ${person.totalRegistries} registros</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 1.8rem; font-weight: 700; color: ${healthColor};">${person.relationshipHealthIndex}/100</div>
+                                <div style="font-size: 0.75rem; color: var(--text-secondary);">Salud Relacional</div>
+                            </div>
+                        </div>
+
+                        <!-- Tendencia -->
+                        <div style="background: var(--bg-primary); padding: 0.8rem 1rem; border-radius: 12px; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <span style="font-size: 1.2rem;">${person.trendIcon}</span>
+                            <span style="font-weight: 600;">Tendencia:</span>
+                            <span>${person.trend}</span>
+                        </div>
+
+                        <!-- Distribución Emocional -->
+                        <div style="margin-bottom: 1rem;">
+                            <div style="font-size: 0.9rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-secondary);">Emociones Registradas:</div>
+                            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                                ${Object.entries(person.emotionCounts).map(([emotion, count]) => {
+                                    const emotionEmojis = {
+                                        'Alegría': '😊',
+                                        'Tristeza': '😢',
+                                        'Enojo': '😠',
+                                        'Amor': '❤️',
+                                        'Frustración': '😤',
+                                        'Confianza': '🤝'
+                                    };
+                                    return `<span class="emotion-tag active" style="pointer-events: none; font-size: 0.8rem;">
+                                        ${emotionEmojis[emotion] || '💭'} ${emotion} (${count})
+                                    </span>`;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Diagnóstico Profesional -->
+                        <div style="background: linear-gradient(135deg, rgba(106, 17, 203, 0.05), rgba(37, 117, 252, 0.05)); padding: 1rem; border-radius: 12px; border-left: 4px solid var(--primary-color); margin-bottom: 1rem;">
+                            <div style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--primary-color);">🔍 Diagnóstico Profesional</div>
+                            <div style="font-size: 0.9rem; line-height: 1.6; color: var(--text-primary);">${person.diagnosis}</div>
+                        </div>
+
+                        <!-- Recomendaciones Específicas -->
+                        <div style="background: var(--bg-primary); padding: 1rem; border-radius: 12px; margin-bottom: 1rem;">
+                            <div style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.8rem; color: var(--text-primary);">💡 Recomendaciones Específicas</div>
+                            <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.85rem; line-height: 1.7; color: var(--text-primary);">
+                                ${person.recommendations.map(rec => `<li style="margin-bottom: 0.5rem;">${rec}</li>`).join('')}
+                            </ul>
+                        </div>
+
+                        <!-- Plan de Acción -->
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.8rem; color: var(--text-primary);">📋 Plan de Acción Personalizado</div>
+                            ${person.actionPlan.map(action => `
+                                <div style="background: var(--bg-primary); padding: 1rem; border-radius: 12px; margin-bottom: 0.8rem; border-left: 4px solid ${action.color};">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                        <span style="font-size: 1.2rem;">${action.icon}</span>
+                                        <span style="font-weight: 700; font-size: 0.85rem; color: ${action.color};">${action.priority}</span>
+                                        <span style="font-size: 0.75rem; color: var(--text-secondary);">• ${action.timeframe}</span>
+                                    </div>
+                                    <ul style="margin: 0; padding-left: 1.5rem; font-size: 0.8rem; line-height: 1.6; color: var(--text-primary);">
+                                        ${action.tasks.map(task => `<li style="margin-bottom: 0.3rem;">${task}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                    <!-- Recomendación Global Final -->
+                    <div style="background: linear-gradient(135deg, rgba(0, 184, 148, 0.1), rgba(37, 117, 252, 0.1)); padding: 1.5rem; border-radius: 16px; border-left: 4px solid var(--success-color); margin-top: 1.5rem;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.8rem;">
+                            <span style="font-size: 1.5rem;">🌟</span>
+                            <span style="font-size: 1.1rem; font-weight: 700; color: var(--success-color);">Mensaje Final del Asistente</span>
+                        </div>
+                        <p style="margin: 0; font-size: 0.9rem; line-height: 1.6; color: var(--text-primary);">
+                            ${generateFinalMessage(global, individuals)}
+                        </p>
+                    </div>
+                </div>
+            `;
+
+            return html;
+        }
+
+        function generateFinalMessage(global, individuals) {
+            const criticalRelationships = individuals.filter(p => p.relationshipHealthIndex < 40).length;
+            const healthyRelationships = individuals.filter(p => p.relationshipHealthIndex >= 70).length;
+
+            if (global.emotionalHealthScore >= 80) {
+                return `Tu bienestar social es excepcional. Tienes ${healthyRelationships} relación${healthyRelationships !== 1 ? 'es' : ''} muy saludable${healthyRelationships !== 1 ? 's' : ''}. Continúa cultivando estas conexiones y siendo selectivo/a con las personas que permites en tu círculo íntimo. Tu salud emocional es un tesoro que debes proteger.`;
+            } else if (global.emotionalHealthScore >= 60) {
+                return `Tu bienestar social es generalmente bueno, pero hay espacio para crecimiento. Enfócate en fortalecer las relaciones que ya son positivas mientras trabajas conscientemente en mejorar o establecer límites en aquellas que te drenan energía. Recuerda: no todas las relaciones están destinadas a durar para siempre, y está bien dejar ir lo que ya no te sirve.`;
+            } else if (global.emotionalHealthScore >= 40) {
+                return `Tu bienestar social necesita atención. ${criticalRelationships > 0 ? `Tienes ${criticalRelationships} relación${criticalRelationships !== 1 ? 'es' : ''} que está${criticalRelationships !== 1 ? 'n' : ''} afectando significativamente tu salud emocional.` : 'Varias relaciones están demandando mucha energía emocional.'} Es momento de priorizar tu bienestar: establece límites claros, comunica tus necesidades y no tengas miedo de distanciarte de lo que te hace daño. Tu paz mental vale más que cualquier relación tóxica.`;
+            } else {
+                return `🚨 ATENCIÓN URGENTE: Tu bienestar social está en un nivel crítico. Tienes ${criticalRelationships} relación${criticalRelationships !== 1 ? 'es' : ''} que está${criticalRelationships !== 1 ? 'n' : ''} causando un daño emocional significativo. Es fundamental que tomes acción INMEDIATA: considera buscar apoyo profesional de un psicólogo o consejero, establece límites firmes con personas tóxicas, y no dudes en alejarte de relaciones que te lastiman. Tu salud mental es la prioridad #1. No estás solo/a en esto, y pedir ayuda es un signo de fortaleza, no de debilidad.`;
+            }
         }
 
         // Cerrar modal al hacer clic fuera
