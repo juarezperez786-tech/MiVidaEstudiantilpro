@@ -1699,7 +1699,16 @@
 
             <div class="card">
                 <p style="margin-bottom: 1rem; color: var(--text-secondary);">Analiza tus relaciones y obtén recomendaciones personalizadas</p>
-                <button class="btn btn-primary" id="analyze-btn-bienestar">Analizar Mis Relaciones 🧠</button>
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label for="person-select-analysis">Seleccionar persona (opcional):</label>
+                    <select id="person-select-analysis" class="form-control">
+                        <option value="">Todas las personas</option>
+                    </select>
+                    <small style="display: block; margin-top: 0.5rem; color: var(--text-secondary); font-size: 0.85rem;">
+                        Deja "Todas las personas" para un análisis completo, o selecciona una persona específica
+                    </small>
+                </div>
+                <button class="btn btn-primary" id="analyze-btn-bienestar">Analizar Relaciones 🧠</button>
                 <div id="analysis-result-bienestar"></div>
             </div>
 
@@ -3501,16 +3510,29 @@
 
         function populatePersonSelectsBienestar() {
             const select = document.getElementById('person-select-bienestar');
-            if (!select) return;
+            const selectAnalysis = document.getElementById('person-select-analysis');
             
-            select.innerHTML = '<option value="">Selecciona una persona</option>';
+            if (select) {
+                select.innerHTML = '<option value="">Selecciona una persona</option>';
+                
+                appData.people.forEach(person => {
+                    const option = document.createElement('option');
+                    option.value = person.name;
+                    option.textContent = `${person.emoji} ${person.name}`;
+                    select.appendChild(option);
+                });
+            }
             
-            appData.people.forEach(person => {
-                const option1 = document.createElement('option');
-                option1.value = person.name;
-                option1.textContent = `${person.emoji} ${person.name}`;
-                select.appendChild(option1);
-            });
+            if (selectAnalysis) {
+                selectAnalysis.innerHTML = '<option value="">Todas las personas</option>';
+                
+                appData.people.forEach(person => {
+                    const option = document.createElement('option');
+                    option.value = person.name;
+                    option.textContent = `${person.emoji} ${person.name}`;
+                    selectAnalysis.appendChild(option);
+                });
+            }
         }
 
         function renderEmotionsTimelineView() {
@@ -3813,6 +3835,7 @@
         if (analyzeBtnBienestar) {
             analyzeBtnBienestar.addEventListener('click', function() {
                 const resultContainer = document.getElementById('analysis-result-bienestar');
+                const personSelect = document.getElementById('person-select-analysis');
                 if (!resultContainer) return;
 
                 if (appData.emotions.length === 0) {
@@ -3820,15 +3843,144 @@
                     return;
                 }
 
-                // Realizar análisis profesional completo
-                const analysis = analyzeRelationshipsProfessionally();
+                const selectedPerson = personSelect ? personSelect.value : '';
+                
+                let analysis;
+                if (selectedPerson) {
+                    // Analizar solo la persona seleccionada
+                    analysis = analyzeSinglePerson(selectedPerson);
+                    if (!analysis) {
+                        showNotification(`No hay emociones registradas para ${selectedPerson}`, 'error');
+                        return;
+                    }
+                    showNotification(`Análisis de ${selectedPerson} completado ✨`);
+                } else {
+                    // Realizar análisis profesional completo
+                    analysis = analyzeRelationshipsProfessionally();
+                    showNotification('Análisis completado ✨');
+                }
                 
                 resultContainer.innerHTML = analysis;
-                showNotification('Análisis completado ✨');
             });
         }
 
         // ========== SISTEMA DE ANÁLISIS PROFESIONAL DE RELACIONES ==========
+        function analyzeSinglePerson(personName) {
+            // Filtrar emociones de la persona seleccionada
+            const personEmotions = appData.emotions.filter(e => e.person === personName);
+            
+            if (personEmotions.length === 0) {
+                return null;
+            }
+            
+            // Preparar datos de la persona
+            const personData = {
+                emotions: [],
+                dates: [],
+                descriptions: [],
+                relation: appData.people.find(p => p.name === personName)?.relation || 'Desconocido'
+            };
+            
+            personEmotions.forEach(emotion => {
+                personData.emotions.push(...emotion.emotions);
+                personData.dates.push(new Date(emotion.date));
+                personData.descriptions.push(emotion.description);
+            });
+            
+            // Realizar análisis individual
+            const analysis = analyzeIndividualRelationship(personName, personData);
+            
+            // Generar HTML específico para esta persona
+            const healthColor = analysis.relationshipHealthIndex >= 70 ? 'var(--success-color)' : 
+                               analysis.relationshipHealthIndex >= 40 ? 'var(--warning-color)' : 'var(--danger-color)';
+            
+            const emotionEmojis = {
+                'Alegría': '😊',
+                'Tristeza': '😢',
+                'Enojo': '😠',
+                'Amor': '❤️',
+                'Frustración': '😤',
+                'Confianza': '🤝'
+            };
+            
+            let html = `
+                <div style="margin-top: 1.5rem;">
+                    <!-- Encabezado Principal -->
+                    <div style="background: var(--gradient); color: white; padding: 1.5rem; border-radius: 16px; margin-bottom: 1.5rem; box-shadow: 0 8px 24px rgba(106, 17, 203, 0.3);">
+                        <h3 style="margin: 0 0 0.5rem 0; font-size: 1.3rem;">🔍 Análisis Individual: ${analysis.personName}</h3>
+                        <div style="font-size: 0.9rem; opacity: 0.95; margin-bottom: 1rem;">${analysis.relation} • ${analysis.totalRegistries} registros emocionales</div>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                            <div style="background: rgba(255, 255, 255, 0.15); padding: 1rem; border-radius: 12px; backdrop-filter: blur(10px);">
+                                <div style="font-size: 2rem; font-weight: 700;">${analysis.relationshipHealthIndex}/100</div>
+                                <div style="font-size: 0.85rem; opacity: 0.95;">Índice de Salud Relacional</div>
+                            </div>
+                            <div style="background: rgba(255, 255, 255, 0.15); padding: 1rem; border-radius: 12px; backdrop-filter: blur(10px); display: flex; align-items: center; gap: 0.5rem;">
+                                <span style="font-size: 1.5rem;">${analysis.trendIcon}</span>
+                                <div>
+                                    <div style="font-size: 1rem; font-weight: 600;">${analysis.trend}</div>
+                                    <div style="font-size: 0.75rem; opacity: 0.9;">Tendencia</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detalle del Análisis -->
+                    <div style="background: var(--glass-bg); backdrop-filter: blur(10px); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; border: 1px solid var(--glass-border); box-shadow: var(--card-shadow);">
+                        
+                        <!-- Distribución Emocional -->
+                        <div style="margin-bottom: 1.5rem;">
+                            <div style="font-size: 0.9rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-secondary);">Emociones Registradas:</div>
+                            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                                ${Object.entries(analysis.emotionCounts).map(([emotion, count]) => {
+                                    return `<span class="emotion-tag active" style="pointer-events: none; font-size: 0.8rem;">
+                                        ${emotionEmojis[emotion] || '💭'} ${emotion} (${count})
+                                    </span>`;
+                                }).join('')}
+                            </div>
+                            <div style="margin-top: 0.8rem; padding: 0.8rem; background: var(--bg-primary); border-radius: 12px; font-size: 0.85rem;">
+                                <strong>Emoción dominante:</strong> ${emotionEmojis[analysis.dominantEmotion] || '💭'} ${analysis.dominantEmotion}
+                                <br>
+                                <strong>Balance emocional:</strong> ${analysis.positiveCount} positivas, ${analysis.negativeCount} negativas
+                            </div>
+                        </div>
+
+                        <!-- Diagnóstico Profesional -->
+                        <div style="background: linear-gradient(135deg, rgba(106, 17, 203, 0.05), rgba(37, 117, 252, 0.05)); padding: 1rem; border-radius: 12px; border-left: 4px solid var(--primary-color); margin-bottom: 1rem;">
+                            <div style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--primary-color);">🔍 Diagnóstico Profesional</div>
+                            <div style="font-size: 0.9rem; line-height: 1.6; color: var(--text-primary);">${analysis.diagnosis}</div>
+                        </div>
+
+                        <!-- Recomendaciones Específicas -->
+                        <div style="background: var(--bg-primary); padding: 1rem; border-radius: 12px; margin-bottom: 1rem;">
+                            <div style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.8rem; color: var(--text-primary);">💡 Recomendaciones Específicas</div>
+                            <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.85rem; line-height: 1.7; color: var(--text-primary);">
+                                ${analysis.recommendations.map(rec => `<li style="margin-bottom: 0.5rem;">${rec}</li>`).join('')}
+                            </ul>
+                        </div>
+
+                        <!-- Plan de Acción -->
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.8rem; color: var(--text-primary);">📋 Plan de Acción Personalizado</div>
+                            ${analysis.actionPlan.map(action => `
+                                <div style="background: var(--bg-primary); padding: 1rem; border-radius: 12px; margin-bottom: 0.8rem; border-left: 4px solid ${action.color};">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                        <span style="font-size: 1.2rem;">${action.icon}</span>
+                                        <span style="font-weight: 700; font-size: 0.85rem; color: ${action.color};">${action.priority}</span>
+                                        <span style="font-size: 0.75rem; color: var(--text-secondary);">• ${action.timeframe}</span>
+                                    </div>
+                                    <ul style="margin: 0; padding-left: 1.5rem; font-size: 0.8rem; line-height: 1.6; color: var(--text-primary);">
+                                        ${action.tasks.map(task => `<li style="margin-bottom: 0.3rem;">${task}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            return html;
+        }
+        
         function analyzeRelationshipsProfessionally() {
             // Agrupar emociones por persona
             const personEmotions = {};
