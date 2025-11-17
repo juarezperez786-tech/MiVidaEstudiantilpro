@@ -1419,7 +1419,7 @@
             </button>
             <button class="action-btn" id="add-emotion-btn">
                 <div class="action-emoji">😊</div>
-                <span>Registrar Emoción</span>
+                <span>Agregar Emoción</span>
             </button>
         </div>
 
@@ -3604,7 +3604,8 @@
                 e.preventDefault();
 
                 const selectedEmotions = Array.from(document.querySelectorAll('#page-bienestar .emotion-tag.active'))
-                    .map(tag => tag.getAttribute('data-emotion'));
+                    .map(tag => tag.getAttribute('data-emotion'))
+                    .filter(emotion => emotion && emotion.trim() !== '');
 
                 if (selectedEmotions.length === 0) {
                     showNotification('Por favor selecciona al menos una emoción', 'error');
@@ -3612,17 +3613,25 @@
                 }
 
                 const personSelect = document.getElementById('person-select-bienestar');
-                if (!personSelect.value) {
+                if (!personSelect || !personSelect.value || personSelect.value.trim() === '') {
                     showNotification('Por favor selecciona una persona', 'error');
+                    return;
+                }
+
+                const descriptionField = document.getElementById('emotion-description-bienestar');
+                const description = descriptionField ? descriptionField.value.trim() : '';
+                
+                if (!description) {
+                    showNotification('Por favor describe cómo te sientes', 'error');
                     return;
                 }
 
                 const newEmotion = {
                     id: Date.now(),
-                    person: personSelect.value,
+                    person: personSelect.value.trim(),
                     date: new Date().toISOString().split('T')[0],
                     emotions: selectedEmotions,
-                    description: document.getElementById('emotion-description-bienestar').value
+                    description: description
                 };
 
                 appData.emotions.push(newEmotion);
