@@ -2147,14 +2147,13 @@
             days.forEach(day => {
                 const dayClasses = appData.schedule.filter(c => c.day === day);
                 // Ordenar clases por hora (de la más temprana a la más tarde)
-                const sortedClasses = dayClasses.sort((a, b) => {
-                    const timeA = a.time.split(':').map(Number);
-                    const timeB = b.time.split(':').map(Number);
-                    // Comparar horas primero, luego minutos
-                    if (timeA[0] !== timeB[0]) {
-                        return timeA[0] - timeB[0];
-                    }
-                    return timeA[1] - timeB[1];
+                const sortedClasses = [...dayClasses].sort((a, b) => {
+                    // Convertir tiempo a minutos desde medianoche para comparar
+                    const getMinutes = (time) => {
+                        const [hours, mins] = time.split(':').map(Number);
+                        return hours * 60 + mins;
+                    };
+                    return getMinutes(a.time) - getMinutes(b.time);
                 });
                 
                 if (sortedClasses.length > 0 || day === 'Lunes') {
