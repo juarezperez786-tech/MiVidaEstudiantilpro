@@ -2712,29 +2712,27 @@
         // ========== UTILIDADES ==========
         function updateDateTime() {
             const now = new Date();
-            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            const dateString = now.toLocaleDateString('es-ES', options);
             
-            // Calcular días restantes del año (incluyendo hoy)
-            const endOfYear = new Date(now.getFullYear(), 11, 31, 23, 59, 59);
-            const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-            const timeDiff = endOfYear.getTime() - startOfToday.getTime();
-            const daysRemaining = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+            // Calcular días restantes del año correctamente
+            const endOfYear = new Date(now.getFullYear(), 11, 31);
+            const oneDay = 24 * 60 * 60 * 1000;
+            const daysRemaining = Math.round((endOfYear - now) / oneDay);
             
-            // Formatear la fecha de manera más visual
+            // Formatear la fecha
             const dayName = now.toLocaleDateString('es-ES', { weekday: 'long' });
             const day = now.getDate();
             const monthName = now.toLocaleDateString('es-ES', { month: 'long' });
             const year = now.getFullYear();
             
             document.getElementById('current-date').innerHTML = `
-                <div style="display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;">
-                    <span style="font-size: 0.95rem; font-weight: 600; text-transform: capitalize;">
-                        ${dayName}, ${day} de ${monthName} de ${year}
+                <div style="display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: 0.85rem;">
+                    <span style="font-weight: 600; text-transform: capitalize; opacity: 0.95;">
+                        ${dayName}, ${day} de ${monthName}
                     </span>
-                    <span style="opacity: 0.7;">•</span>
-                    <span style="background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; backdrop-filter: blur(10px);">
-                        🎊 ${daysRemaining} días para fin de año
+                    <span style="opacity: 0.6;">•</span>
+                    <span style="background: rgba(255,255,255,0.25); padding: 6px 14px; border-radius: 16px; font-weight: 600; backdrop-filter: blur(10px); display: inline-flex; align-items: center; gap: 6px;">
+                        <span style="font-size: 1.1rem;">🎊</span>
+                        <span>${daysRemaining} días para fin de año</span>
                     </span>
                 </div>
             `;
