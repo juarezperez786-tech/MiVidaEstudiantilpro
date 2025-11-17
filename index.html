@@ -1743,13 +1743,6 @@
                     <label for="event-description">Descripción</label>
                     <textarea id="event-description" class="form-control" rows="3" placeholder="Detalles del evento..."></textarea>
                 </div>
-                <div class="form-group">
-                    <label for="event-reminder">Recordatorio</label>
-                    <select id="event-reminder" class="form-control">
-                        <option value="same-day">El mismo día del evento</option>
-                        <option value="day-before">Un día antes del evento</option>
-                    </select>
-                </div>
                 <button type="submit" class="btn btn-primary">Agregar Evento ✅</button>
             </form>
         </div>
@@ -2292,22 +2285,17 @@
                 return;
             }
 
-            container.innerHTML = upcomingEvents.map(event => {
-                const displayDate = event.actualDate || event.date;
-                const reminderText = event.reminderType === 'day-before' ? ' (recordatorio un día antes)' : '';
-                
-                return `
-                    <div class="card">
-                        <div class="event-item">
-                            <div class="event-time">${event.time}</div>
-                            <div class="event-text">${event.title}</div>
-                        </div>
-                        <div style="font-size: 0.8rem; color: #777; margin-top: 5px;">
-                            📅 ${formatDate(displayDate)}${reminderText} ${event.description ? `• ${event.description}` : ''}
-                        </div>
+            container.innerHTML = upcomingEvents.map(event => `
+                <div class="card">
+                    <div class="event-item">
+                        <div class="event-time">${event.time}</div>
+                        <div class="event-text">${event.title}</div>
                     </div>
-                `;
-            }).join('');
+                    <div style="font-size: 0.8rem; color: #777; margin-top: 5px;">
+                        📅 ${formatDate(event.date)} ${event.description ? `• ${event.description}` : ''}
+                    </div>
+                </div>
+            `).join('');
         }
 
         function renderPeople() {
@@ -2648,26 +2636,12 @@
         function handleEventSubmit(e) {
             e.preventDefault();
 
-            const selectedDate = new Date(document.getElementById('event-date').value);
-            const reminderType = document.getElementById('event-reminder').value;
-            
-            let displayDate = document.getElementById('event-date').value;
-            
-            // Si se selecciona recordatorio un día antes, ajustar la fecha mostrada
-            if (reminderType === 'day-before') {
-                const adjustedDate = new Date(selectedDate);
-                adjustedDate.setDate(adjustedDate.getDate() - 1);
-                displayDate = adjustedDate.toISOString().split('T')[0];
-            }
-
             const newEvent = {
                 id: Date.now(),
                 title: document.getElementById('event-title').value,
-                date: displayDate,
-                actualDate: document.getElementById('event-date').value,
+                date: document.getElementById('event-date').value,
                 time: document.getElementById('event-time').value,
-                description: document.getElementById('event-description').value,
-                reminderType: reminderType
+                description: document.getElementById('event-description').value
             };
 
             appData.events.push(newEvent);
