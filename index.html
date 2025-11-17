@@ -2082,6 +2082,19 @@
             if (savedData) {
                 appData = JSON.parse(savedData);
             }
+            
+            // Asegurar que existan las propiedades necesarias
+            if (!appData.people) {
+                appData.people = [
+                    { id: 1, name: "Ana García", relation: "Amigo/a", emoji: "👫" },
+                    { id: 2, name: "Carlos Mendoza", relation: "Pareja", emoji: "💑" },
+                    { id: 3, name: "Prof. Rodríguez", relation: "Profesor/a", emoji: "👨‍🏫" }
+                ];
+                saveData();
+            }
+            if (!appData.emotions) {
+                appData.emotions = [];
+            }
 
             // Actualizar fecha y hora
             updateDateTime();
