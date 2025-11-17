@@ -2131,6 +2131,12 @@
             updateStats();
             renderSchedule();
             renderSubjects();
+            
+            // Actualizar selects de personas en bienestar si estamos en esa página
+            const bienestarPage = document.getElementById('page-bienestar');
+            if (bienestarPage && bienestarPage.style.display !== 'none') {
+                populatePersonSelectsBienestar();
+            }
         }
 
         function renderSchedule() {
@@ -2709,12 +2715,29 @@
             const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
             const dateString = now.toLocaleDateString('es-ES', options);
             
-            // Calcular días restantes del año
-            const endOfYear = new Date(now.getFullYear(), 11, 31);
-            const timeDiff = endOfYear.getTime() - now.getTime();
-            const daysRemaining = Math.ceil(timeDiff / (1000 * 3600 * 24));
+            // Calcular días restantes del año (incluyendo hoy)
+            const endOfYear = new Date(now.getFullYear(), 11, 31, 23, 59, 59);
+            const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const timeDiff = endOfYear.getTime() - startOfToday.getTime();
+            const daysRemaining = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
             
-            document.getElementById('current-date').textContent = `${dateString} • ${daysRemaining} días para fin de año 🎊`;
+            // Formatear la fecha de manera más visual
+            const dayName = now.toLocaleDateString('es-ES', { weekday: 'long' });
+            const day = now.getDate();
+            const monthName = now.toLocaleDateString('es-ES', { month: 'long' });
+            const year = now.getFullYear();
+            
+            document.getElementById('current-date').innerHTML = `
+                <div style="display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;">
+                    <span style="font-size: 0.95rem; font-weight: 600; text-transform: capitalize;">
+                        ${dayName}, ${day} de ${monthName} de ${year}
+                    </span>
+                    <span style="opacity: 0.7;">•</span>
+                    <span style="background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; backdrop-filter: blur(10px);">
+                        🎊 ${daysRemaining} días para fin de año
+                    </span>
+                </div>
+            `;
         }
 
         function updateWelcomeMessage() {
