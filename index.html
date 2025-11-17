@@ -2146,18 +2146,29 @@
             let html = '';
             days.forEach(day => {
                 const dayClasses = appData.schedule.filter(c => c.day === day);
-                if (dayClasses.length > 0 || day === 'Lunes') {
+                // Ordenar clases por hora (de la más temprana a la más tarde)
+                const sortedClasses = dayClasses.sort((a, b) => {
+                    const timeA = a.time.split(':').map(Number);
+                    const timeB = b.time.split(':').map(Number);
+                    // Comparar horas primero, luego minutos
+                    if (timeA[0] !== timeB[0]) {
+                        return timeA[0] - timeB[0];
+                    }
+                    return timeA[1] - timeB[1];
+                });
+                
+                if (sortedClasses.length > 0 || day === 'Lunes') {
                     html += `
                         <div class="card" style="margin-bottom: 1rem;">
                             <div class="card-header">
                                 <div class="card-icon">${dayEmojis[day]}</div>
                                 <h3>${day}</h3>
                             </div>
-                            ${dayClasses.length === 0 ? `
+                            ${sortedClasses.length === 0 ? `
                                 <div class="empty-state" style="padding: 1rem;">
                                     <p style="color: var(--text-secondary); margin: 0;">Sin clases programadas</p>
                                 </div>
-                            ` : dayClasses.sort((a, b) => a.time.localeCompare(b.time)).map(cls => `
+                            ` : sortedClasses.map(cls => `
                                 <div class="event-item">
                                     <div class="event-time">${cls.time}</div>
                                     <div class="event-text" style="flex: 1;">${cls.name} - ${cls.location}</div>
