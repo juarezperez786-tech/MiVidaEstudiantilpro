@@ -1315,7 +1315,7 @@
                     </div>
                 </div>
                 <div class="user-menu">
-                    <i class="fas fa-bell" id="notifications-btn" style="cursor: pointer;"></i>
+                    <i class="fas fa-clipboard-list" id="notifications-btn" style="cursor: pointer;"></i>
                     <i class="fas fa-cog" id="settings-btn" style="cursor: pointer;"></i>
                 </div>
             </div>
@@ -2997,7 +2997,7 @@
             const notificationsHTML = `
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h3>Notificaciones 🔔</h3>
+                        <h3>Mis Pendientes 📋</h3>
                         <button class="close-modal">&times;</button>
                     </div>
                     <div style="max-height: 400px; overflow-y: auto;">
@@ -3032,8 +3032,8 @@
                         `).join('')}
                         ${(appData.tasks.filter(t => !t.completed && t.deadline).length === 0 && appData.events.length === 0) ? `
                             <div class="empty-state">
-                                <div class="empty-icon">🔕</div>
-                                <p>No tienes notificaciones</p>
+                                <div class="empty-icon">✅</div>
+                                <p>¡Todo al día! No tienes pendientes</p>
                             </div>
                         ` : ''}
                     </div>
