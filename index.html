@@ -2244,11 +2244,6 @@
 
             container.innerHTML = pendingTasks.map(task => `
                 <div class="card">
-                    <div class="card-actions">
-                        <button class="action-btn-small delete-btn" data-id="${task.id}" data-type="task">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
                     <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 0.5rem;">
                         <div class="task-priority priority-${task.priority}" style="white-space: nowrap;">
                             ${task.priority === 'high' ? '🔴 Alta' : task.priority === 'medium' ? '🟡 Media' : '🟢 Baja'}
@@ -2282,11 +2277,6 @@
 
             container.innerHTML = upcomingEvents.map(event => `
                 <div class="card">
-                    <div class="card-actions">
-                        <button class="action-btn-small delete-btn" data-id="${event.id}" data-type="event">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
                     <div class="event-item">
                         <div class="event-time">${event.time}</div>
                         <div class="event-text">${event.title}</div>
@@ -2315,11 +2305,6 @@
 
             container.innerHTML = appData.people.map(person => `
                 <div class="card">
-                    <div class="card-actions">
-                        <button class="action-btn-small delete-btn" data-id="${person.id}" data-type="person">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
                     <div class="person-item">
                         <div class="person-avatar">${person.emoji}</div>
                         <div class="person-info">
@@ -2472,6 +2457,9 @@
                                         <div class="task-priority priority-${item.priority}">
                                             ${item.priority === 'high' ? '🔴' : item.priority === 'medium' ? '🟡' : '🟢'} ${item.priority}
                                         </div>
+                                        <button class="action-btn-small delete-btn" data-id="${item.id}" data-type="task" style="margin-left: 10px;">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
                                     </div>
                                 `;
                             } else if (type === 'events') {
@@ -2479,8 +2467,11 @@
                                     <div class="event-item" style="padding: 1rem; border-bottom: 1px solid #eee;">
                                         <div class="event-time">${item.time}</div>
                                         <div class="event-text">${item.title}</div>
+                                        <button class="action-btn-small delete-btn" data-id="${item.id}" data-type="event" style="margin-left: 10px;">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
                                     </div>
-                                    <div style="font-size: 0.8rem; color: #777; margin-bottom: 1rem; padding: 0 1rem;">
+                                    <div style="font-size: 0.8rem; color: #777; margin-bottom: 1rem;">
                                         📅 ${formatDate(item.date)} ${item.description ? `• ${item.description}` : ''}
                                     </div>
                                 `;
@@ -2492,6 +2483,9 @@
                                             <div class="person-name">${item.name}</div>
                                             <div class="person-relation">${item.relation}</div>
                                         </div>
+                                        <button class="action-btn-small delete-btn" data-id="${item.id}" data-type="person" style="margin-left: 10px;">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
                                     </div>
                                 `;
                             }
@@ -2520,6 +2514,28 @@
                     toggleTaskCompletion(taskId);
                     document.body.removeChild(modal);
                     showAllItems('tasks');
+                });
+            });
+
+            // Event listeners para botones de eliminar
+            modal.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    const deleteType = this.getAttribute('data-type');
+                    let item;
+
+                    if (deleteType === 'task') {
+                        item = appData.tasks.find(t => t.id === id);
+                    } else if (deleteType === 'event') {
+                        item = appData.events.find(e => e.id === id);
+                    } else if (deleteType === 'person') {
+                        item = appData.people.find(p => p.id === id);
+                    }
+
+                    if (item) {
+                        document.body.removeChild(modal);
+                        openDeleteModal(deleteType, id, deleteType === 'task' ? item.title : item.name);
+                    }
                 });
             });
         }
