@@ -2320,26 +2320,16 @@
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
-                    <div class="task-item">
-                        <input type="checkbox" class="task-checkbox" data-id="${task.id}" ${task.completed ? 'checked' : ''}>
-                        <div class="task-text">${task.title}</div>
-                        <div class="task-priority priority-${task.priority}">
-                            ${task.priority === 'high' ? '🔴' : task.priority === 'medium' ? '🟡' : '🟢'} ${task.priority}
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 0.5rem;">
+                        <div class="task-priority priority-${task.priority}" style="white-space: nowrap;">
+                            ${task.priority === 'high' ? '🔴 Alta' : task.priority === 'medium' ? '🟡 Media' : '🟢 Baja'}
                         </div>
+                        <div style="flex: 1; font-weight: 600; font-size: 0.95rem;">${task.title}</div>
                     </div>
                     ${task.deadline ? `<div style="font-size: 0.8rem; color: #777; margin-top: 5px;">📅 ${formatDate(task.deadline)}</div>` : ''}
                     ${task.description ? `<div style="font-size: 0.8rem; color: #777; margin-top: 5px;">${task.description}</div>` : ''}
                 </div>
             `).join('');
-
-            // Agregar event listeners a los checkboxes usando delegación de eventos
-            container.querySelectorAll('.task-checkbox').forEach(checkbox => {
-                checkbox.addEventListener('change', function(e) {
-                    e.stopPropagation();
-                    const taskId = parseInt(this.getAttribute('data-id'));
-                    toggleTaskCompletion(taskId);
-                });
-            });
         }
 
         function renderEvents() {
