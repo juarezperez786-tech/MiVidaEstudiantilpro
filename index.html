@@ -2744,9 +2744,16 @@
         }
 
         function updateQuickStats() {
-            const today = new Date().toISOString().split('T')[0];
-            const todayTasks = appData.tasks.filter(t => !t.completed && t.deadline === today).length;
-            const todayEvents = appData.events.filter(e => e.date === today).length;
+            const today = new Date();
+            const todayStr = today.toISOString().split('T')[0];
+            
+            // Calcular tareas pendientes (no completadas)
+            const pendingTasks = appData.tasks.filter(t => !t.completed).length;
+            
+            // Calcular próximos eventos (hoy y futuros)
+            const upcomingEvents = appData.events.filter(e => e.date >= todayStr).length;
+            
+            // Calcular progreso de tareas
             const completedTasks = appData.tasks.filter(t => t.completed).length;
             const totalTasks = appData.tasks.length;
             const progressPercent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
@@ -2754,10 +2761,17 @@
             const quickTasksEl = document.getElementById('quick-tasks-stat');
             const quickEventsEl = document.getElementById('quick-events-stat');
             const quickProgressEl = document.getElementById('quick-progress-stat');
+            
+            // Actualizar labels para que sean más descriptivos
+            const taskLabel = document.querySelector('.quick-stats .quick-stat-item:nth-child(1) .stat-label-small');
+            const eventLabel = document.querySelector('.quick-stats .quick-stat-item:nth-child(3) .stat-label-small');
 
-            if (quickTasksEl) quickTasksEl.textContent = todayTasks;
-            if (quickEventsEl) quickEventsEl.textContent = todayEvents;
+            if (quickTasksEl) quickTasksEl.textContent = pendingTasks;
+            if (quickEventsEl) quickEventsEl.textContent = upcomingEvents;
             if (quickProgressEl) quickProgressEl.textContent = progressPercent + '%';
+            
+            if (taskLabel) taskLabel.textContent = 'Pendientes';
+            if (eventLabel) eventLabel.textContent = 'Próximos';
         }
 
         function updateStats() {
