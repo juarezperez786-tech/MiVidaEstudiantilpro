@@ -33,7 +33,7 @@
             --radius: 20px;
             --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
             
-            /* Tema claro */
+            /* Tema claro (default) */
             --bg-primary: linear-gradient(180deg, #f5f7fa 0%, #e8ecf1 100%);
             --bg-secondary: rgba(255, 255, 255, 0.9);
             --text-primary: #2d3436;
@@ -54,6 +54,86 @@
             --shadow-color: rgba(0, 0, 0, 0.3);
             --glass-bg: rgba(22, 33, 62, 0.6);
             --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        [data-theme="pink"] {
+            --primary-color: #ec4899;
+            --secondary-color: #f472b6;
+            --gradient: linear-gradient(135deg, #ec4899 0%, #f472b6 100%);
+            --gradient-hover: linear-gradient(135deg, #db2777 0%, #ec4899 100%);
+            --bg-primary: linear-gradient(180deg, #fdf2f8 0%, #fce7f3 100%);
+            --bg-secondary: rgba(255, 241, 251, 0.9);
+            --text-primary: #831843;
+            --text-secondary: #9f1239;
+            --border-color: rgba(236, 72, 153, 0.1);
+            --shadow-color: rgba(236, 72, 153, 0.1);
+            --glass-bg: rgba(255, 241, 251, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --card-shadow: 0 8px 32px rgba(236, 72, 153, 0.15);
+        }
+
+        [data-theme="ocean"] {
+            --primary-color: #0891b2;
+            --secondary-color: #06b6d4;
+            --gradient: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%);
+            --gradient-hover: linear-gradient(135deg, #0e7490 0%, #0891b2 100%);
+            --bg-primary: linear-gradient(180deg, #ecfeff 0%, #cffafe 100%);
+            --bg-secondary: rgba(236, 254, 255, 0.9);
+            --text-primary: #164e63;
+            --text-secondary: #155e75;
+            --border-color: rgba(8, 145, 178, 0.1);
+            --shadow-color: rgba(8, 145, 178, 0.1);
+            --glass-bg: rgba(236, 254, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --card-shadow: 0 8px 32px rgba(8, 145, 178, 0.15);
+        }
+
+        [data-theme="forest"] {
+            --primary-color: #059669;
+            --secondary-color: #10b981;
+            --gradient: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            --gradient-hover: linear-gradient(135deg, #047857 0%, #059669 100%);
+            --bg-primary: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+            --bg-secondary: rgba(236, 253, 245, 0.9);
+            --text-primary: #064e3b;
+            --text-secondary: #065f46;
+            --border-color: rgba(5, 150, 105, 0.1);
+            --shadow-color: rgba(5, 150, 105, 0.1);
+            --glass-bg: rgba(236, 253, 245, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --card-shadow: 0 8px 32px rgba(5, 150, 105, 0.15);
+        }
+
+        [data-theme="sunset"] {
+            --primary-color: #ea580c;
+            --secondary-color: #f97316;
+            --gradient: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
+            --gradient-hover: linear-gradient(135deg, #c2410c 0%, #ea580c 100%);
+            --bg-primary: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+            --bg-secondary: rgba(255, 247, 237, 0.9);
+            --text-primary: #7c2d12;
+            --text-secondary: #9a3412;
+            --border-color: rgba(234, 88, 12, 0.1);
+            --shadow-color: rgba(234, 88, 12, 0.1);
+            --glass-bg: rgba(255, 247, 237, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --card-shadow: 0 8px 32px rgba(234, 88, 12, 0.15);
+        }
+
+        [data-theme="lavender"] {
+            --primary-color: #8b5cf6;
+            --secondary-color: #a78bfa;
+            --gradient: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%);
+            --gradient-hover: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);
+            --bg-primary: linear-gradient(180deg, #faf5ff 0%, #f3e8ff 100%);
+            --bg-secondary: rgba(250, 245, 255, 0.9);
+            --text-primary: #581c87;
+            --text-secondary: #6b21a8;
+            --border-color: rgba(139, 92, 246, 0.1);
+            --shadow-color: rgba(139, 92, 246, 0.1);
+            --glass-bg: rgba(250, 245, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --card-shadow: 0 8px 32px rgba(139, 92, 246, 0.15);
         }
 
         * {
@@ -1880,22 +1960,27 @@
         let itemToDelete = null;
         let deleteType = null;
 
-        // ========== TEMA OSCURO ==========
-        function toggleDarkMode(enabled) {
-            if (enabled) {
-                document.documentElement.setAttribute('data-theme', 'dark');
-                localStorage.setItem('darkMode', 'true');
+        // ========== SISTEMA DE TEMAS ==========
+        function setTheme(themeName) {
+            if (themeName && themeName !== 'light') {
+                document.documentElement.setAttribute('data-theme', themeName);
+                localStorage.setItem('appTheme', themeName);
             } else {
                 document.documentElement.removeAttribute('data-theme');
-                localStorage.setItem('darkMode', 'false');
+                localStorage.setItem('appTheme', 'light');
             }
         }
 
         function loadTheme() {
-            const isDarkMode = localStorage.getItem('darkMode') === 'true';
-            if (isDarkMode) {
-                document.documentElement.setAttribute('data-theme', 'dark');
+            const savedTheme = localStorage.getItem('appTheme') || 'light';
+            if (savedTheme !== 'light') {
+                document.documentElement.setAttribute('data-theme', savedTheme);
             }
+        }
+
+        // Compatibilidad con código anterior
+        function toggleDarkMode(enabled) {
+            setTheme(enabled ? 'dark' : 'light');
         }
 
         // ========== INICIALIZACIÓN ==========
@@ -3091,12 +3176,32 @@
                         </div>
                         
                         <div style="padding: 1rem; border-bottom: 1px solid #eee;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <div>
-                                    <div style="font-weight: 600;">Modo Oscuro</div>
-                                    <div style="font-size: 0.8rem; color: #777;">Cambia el tema de la aplicación</div>
+                            <div style="margin-bottom: 0.5rem;">
+                                <div style="font-weight: 600; margin-bottom: 0.5rem;">Tema de Color 🎨</div>
+                                <div style="font-size: 0.8rem; color: #777; margin-bottom: 0.8rem;">Personaliza el aspecto de la aplicación</div>
+                                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 0.5rem;">
+                                    <button class="theme-option" data-theme="light" style="padding: 0.8rem; border: 2px solid var(--border-color); border-radius: 12px; background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%); cursor: pointer; transition: var(--transition); font-size: 0.8rem; font-weight: 600; color: #2d3436;">
+                                        ☀️ Claro
+                                    </button>
+                                    <button class="theme-option" data-theme="dark" style="padding: 0.8rem; border: 2px solid var(--border-color); border-radius: 12px; background: linear-gradient(135deg, #0f0c29 0%, #302b63 100%); cursor: pointer; transition: var(--transition); font-size: 0.8rem; font-weight: 600; color: #ecf0f1;">
+                                        🌙 Oscuro
+                                    </button>
+                                    <button class="theme-option" data-theme="pink" style="padding: 0.8rem; border: 2px solid var(--border-color); border-radius: 12px; background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%); cursor: pointer; transition: var(--transition); font-size: 0.8rem; font-weight: 600; color: white;">
+                                        🌸 Rosa
+                                    </button>
+                                    <button class="theme-option" data-theme="ocean" style="padding: 0.8rem; border: 2px solid var(--border-color); border-radius: 12px; background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%); cursor: pointer; transition: var(--transition); font-size: 0.8rem; font-weight: 600; color: white;">
+                                        🌊 Océano
+                                    </button>
+                                    <button class="theme-option" data-theme="forest" style="padding: 0.8rem; border: 2px solid var(--border-color); border-radius: 12px; background: linear-gradient(135deg, #059669 0%, #10b981 100%); cursor: pointer; transition: var(--transition); font-size: 0.8rem; font-weight: 600; color: white;">
+                                        🌲 Bosque
+                                    </button>
+                                    <button class="theme-option" data-theme="sunset" style="padding: 0.8rem; border: 2px solid var(--border-color); border-radius: 12px; background: linear-gradient(135deg, #ea580c 0%, #f97316 100%); cursor: pointer; transition: var(--transition); font-size: 0.8rem; font-weight: 600; color: white;">
+                                        🌅 Atardecer
+                                    </button>
+                                    <button class="theme-option" data-theme="lavender" style="padding: 0.8rem; border: 2px solid var(--border-color); border-radius: 12px; background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%); cursor: pointer; transition: var(--transition); font-size: 0.8rem; font-weight: 600; color: white;">
+                                        💜 Lavanda
+                                    </button>
                                 </div>
-                                <input type="checkbox" id="dark-mode-toggle" style="width: 20px; height: 20px; accent-color: var(--primary-color);">
                             </div>
                         </div>
                         
@@ -3130,13 +3235,41 @@
                 }
             });
             
-            const darkModeToggle = modal.querySelector('#dark-mode-toggle');
-            const isDarkMode = localStorage.getItem('darkMode') === 'true';
-            darkModeToggle.checked = isDarkMode;
+            // Marcar tema actual
+            const currentTheme = localStorage.getItem('appTheme') || 'light';
+            modal.querySelectorAll('.theme-option').forEach(btn => {
+                const theme = btn.getAttribute('data-theme');
+                if (theme === currentTheme) {
+                    btn.style.border = '3px solid var(--primary-color)';
+                    btn.style.boxShadow = '0 0 0 3px rgba(106, 17, 203, 0.2)';
+                }
+            });
             
-            darkModeToggle.addEventListener('change', function() {
-                toggleDarkMode(this.checked);
-                showNotification(this.checked ? 'Modo oscuro activado 🌙' : 'Modo claro activado ☀️', 'success');
+            // Event listeners para cambiar tema
+            modal.querySelectorAll('.theme-option').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const newTheme = this.getAttribute('data-theme');
+                    setTheme(newTheme);
+                    
+                    // Actualizar estilos de selección
+                    modal.querySelectorAll('.theme-option').forEach(b => {
+                        b.style.border = '2px solid var(--border-color)';
+                        b.style.boxShadow = 'none';
+                    });
+                    this.style.border = '3px solid var(--primary-color)';
+                    this.style.boxShadow = '0 0 0 3px rgba(106, 17, 203, 0.2)';
+                    
+                    const themeNames = {
+                        'light': 'Claro ☀️',
+                        'dark': 'Oscuro 🌙',
+                        'pink': 'Rosa 🌸',
+                        'ocean': 'Océano 🌊',
+                        'forest': 'Bosque 🌲',
+                        'sunset': 'Atardecer 🌅',
+                        'lavender': 'Lavanda 💜'
+                    };
+                    showNotification(`Tema ${themeNames[newTheme]} activado`, 'success');
+                });
             });
             
             const clearDataBtn = modal.querySelector('#clear-data-btn');
