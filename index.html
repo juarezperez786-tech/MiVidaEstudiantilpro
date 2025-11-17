@@ -1092,22 +1092,27 @@
             transform: translateX(-50%);
             background: var(--success-color);
             color: white;
-            padding: 0.8rem 1.5rem;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            z-index: 1000;
-            animation: notificationSlide 0.3s ease;
+            padding: 1rem 1.8rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            z-index: 10001;
+            animation: notificationSlide 0.4s cubic-bezier(0.4, 0, 0.2, 1);
             display: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            min-width: 280px;
+            text-align: center;
+            backdrop-filter: blur(10px);
         }
 
         @keyframes notificationSlide {
             from {
                 opacity: 0;
-                transform: translateX(-50%) translateY(-20px);
+                transform: translateX(-50%) translateY(-30px) scale(0.9);
             }
             to {
                 opacity: 1;
-                transform: translateX(-50%) translateY(0);
+                transform: translateX(-50%) translateY(0) scale(1);
             }
         }
 
@@ -2124,7 +2129,6 @@
             renderEvents();
             renderPeople();
             updateStats();
-            populatePersonSelects();
             renderSchedule();
             renderSubjects();
         }
@@ -2781,13 +2785,27 @@
 
         function showNotification(message, type = 'success') {
             const notification = document.getElementById('notification');
+            if (!notification) return;
+            
             notification.textContent = message;
-            notification.style.background = type === 'error' ? 'var(--danger-color)' : 'var(--success-color)';
+            
+            if (type === 'error') {
+                notification.style.background = 'var(--danger-color)';
+            } else if (type === 'info') {
+                notification.style.background = 'var(--secondary-color)';
+            } else {
+                notification.style.background = 'var(--success-color)';
+            }
+            
             notification.style.display = 'block';
+            notification.style.opacity = '1';
 
             setTimeout(() => {
-                notification.style.display = 'none';
-            }, 3000);
+                notification.style.opacity = '0';
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 300);
+            }, 2500);
         }
 
         // ========== NAVEGACIÓN ENTRE PÁGINAS ==========
