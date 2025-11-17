@@ -1450,77 +1450,7 @@
             <!-- Las personas se cargarán dinámicamente -->
         </div>
 
-        <!-- Bienestar Social -->
-        <div class="section-title">
-            <h3>Bienestar Social ❤️</h3>
-        </div>
-
-        <div class="emotion-form">
-            <form id="emotion-form">
-                <div class="form-group">
-                    <label for="person-select">Persona:</label>
-                    <select id="person-select" class="form-control" required>
-                        <option value="">Selecciona una persona</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Emociones que sentiste:</label>
-                    <div class="emotion-tags">
-                        <span class="emotion-tag" data-emotion="Alegría">
-                            <span class="emoji">😊</span> Alegría
-                        </span>
-                        <span class="emotion-tag" data-emotion="Tristeza">
-                            <span class="emoji">😢</span> Tristeza
-                        </span>
-                        <span class="emotion-tag" data-emotion="Enojo">
-                            <span class="emoji">😠</span> Enojo
-                        </span>
-                        <span class="emotion-tag" data-emotion="Miedo">
-                            <span class="emoji">😨</span> Miedo
-                        </span>
-                        <span class="emotion-tag" data-emotion="Sorpresa">
-                            <span class="emoji">😲</span> Sorpresa
-                        </span>
-                        <span class="emotion-tag" data-emotion="Confianza">
-                            <span class="emoji">😌</span> Confianza
-                        </span>
-                        <span class="emotion-tag" data-emotion="Amor">
-                            <span class="emoji">❤️</span> Amor
-                        </span>
-                        <span class="emotion-tag" data-emotion="Frustración">
-                            <span class="emoji">😤</span> Frustración
-                        </span>
-                    </div>
-                    <input type="hidden" id="selected-emotions">
-                </div>
-                <div class="form-group">
-                    <label for="emotion-description">Descripción:</label>
-                    <textarea id="emotion-description" class="form-control" rows="3" placeholder="Describe la situación y tus sentimientos..."></textarea>
-                </div>
-                <button type="submit" class="btn btn-primary">Registrar Emoción ✨</button>
-            </form>
-        </div>
-
-        <!-- Análisis de Relaciones -->
-        <div class="emotion-form">
-            <h3>Análisis de Relaciones 🔍</h3>
-            <div class="form-group">
-                <label for="analysis-person">Persona a analizar:</label>
-                <select id="analysis-person" class="form-control">
-                    <option value="">Todas las personas</option>
-                </select>
-            </div>
-            <button id="analyze-btn" class="btn btn-primary">Analizar Relación 📊</button>
-
-            <div id="analysis-result" class="analysis-result" style="display: none;">
-                <h4>Resultados del análisis:</h4>
-                <p id="analysis-text"></p>
-                <div id="recommendation" class="recommendation" style="display: none;">
-                    <h4>Recomendación 💡</h4>
-                    <p id="recommendation-text"></p>
-                </div>
-            </div>
-        </div>
+        
         </div>
         <!-- Fin Sección de Inicio -->
 
@@ -2073,8 +2003,7 @@
             document.getElementById('task-form').addEventListener('submit', handleTaskSubmit);
             document.getElementById('person-form').addEventListener('submit', handlePersonSubmit);
             document.getElementById('event-form').addEventListener('submit', handleEventSubmit);
-            document.getElementById('emotion-form').addEventListener('submit', handleEmotionSubmit);
-            document.getElementById('analyze-btn').addEventListener('click', analyzeRelationships);
+            
             document.getElementById('class-form').addEventListener('submit', handleClassSubmit);
             document.getElementById('subject-form').addEventListener('submit', handleSubjectSubmit);
 
@@ -2643,7 +2572,13 @@
         }
 
         function scrollToEmotions() {
-            document.querySelector('.emotion-form').scrollIntoView({ behavior: 'smooth' });
+            navigateToPage('bienestar');
+            setTimeout(() => {
+                const emotionForm = document.getElementById('emotion-form-bienestar');
+                if (emotionForm) {
+                    emotionForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 100);
         }
 
         function closeAllModals() {
@@ -2759,36 +2694,6 @@
             e.target.reset();
         }
 
-        function handleEmotionSubmit(e) {
-            e.preventDefault();
-
-            const selectedEmotions = Array.from(document.querySelectorAll('.emotion-tag.active'))
-                .map(tag => tag.getAttribute('data-emotion'));
-
-            if (selectedEmotions.length === 0) {
-                showNotification('Por favor selecciona al menos una emoción', 'error');
-                return;
-            }
-
-            const newEmotion = {
-                id: Date.now(),
-                person: document.getElementById('person-select').value,
-                date: new Date().toISOString().split('T')[0],
-                emotions: selectedEmotions,
-                description: document.getElementById('emotion-description').value
-            };
-
-            appData.emotions.push(newEmotion);
-            saveData();
-            showNotification('¡Emoción registrada correctamente! ❤️');
-            e.target.reset();
-
-            // Limpiar selección de emociones
-            document.querySelectorAll('.emotion-tag.active').forEach(tag => {
-                tag.classList.remove('active');
-            });
-        }
-
         function toggleTaskCompletion(taskId) {
             const task = appData.tasks.find(t => t.id === taskId);
             if (task) {
@@ -2797,74 +2702,6 @@
                 renderAllData();
                 showNotification(task.completed ? '¡Tarea completada! 🎉' : 'Tarea marcada como pendiente');
             }
-        }
-
-        function analyzeRelationships() {
-            const selectedPerson = document.getElementById('analysis-person').value;
-            let filteredEmotions = appData.emotions;
-
-            if (selectedPerson) {
-                filteredEmotions = appData.emotions.filter(entry => entry.person === selectedPerson);
-            }
-
-            if (filteredEmotions.length === 0) {
-                document.getElementById('analysis-text').textContent = 'No hay suficientes datos para analizar. Registra más emociones primero.';
-                document.getElementById('recommendation').style.display = 'none';
-            } else {
-                const emotionCount = {};
-                filteredEmotions.forEach(entry => {
-                    entry.emotions.forEach(emotion => {
-                        emotionCount[emotion] = (emotionCount[emotion] || 0) + 1;
-                    });
-                });
-
-                const sortedEmotions = Object.entries(emotionCount)
-                    .sort((a, b) => b[1] - a[1])
-                    .slice(0, 3);
-
-                let analysis = selectedPerson ? 
-                    `En tu relación con ${selectedPerson}, las emociones más frecuentes son: ` :
-                    `En general, tus emociones más frecuentes son: `;
-
-                analysis += sortedEmotions.map(entry => `${entry[0]} (${entry[1]} veces)`).join(', ');
-
-                // Calcular ratio positivo/negativo
-                const positiveEmotions = ['Alegría', 'Confianza', 'Amor', 'Sorpresa'];
-                const negativeEmotions = ['Tristeza', 'Enojo', 'Miedo', 'Frustración'];
-
-                let positiveCount = 0;
-                let negativeCount = 0;
-
-                Object.entries(emotionCount).forEach(([emotion, count]) => {
-                    if (positiveEmotions.includes(emotion)) {
-                        positiveCount += count;
-                    } else if (negativeEmotions.includes(emotion)) {
-                        negativeCount += count;
-                    }
-                });
-
-                const total = positiveCount + negativeCount;
-                const positiveRatio = total > 0 ? (positiveCount / total) * 100 : 0;
-
-                analysis += `. \n\nEl ${positiveRatio.toFixed(1)}% de tus emociones son positivas.`;
-
-                document.getElementById('analysis-text').textContent = analysis;
-
-                // Generar recomendación
-                let recommendationMsg = '';
-                if (positiveRatio >= 70) {
-                    recommendationMsg = '¡Excelente! 🎉 Tu relación parece muy saludable. Sigue cultivando estos momentos positivos.';
-                } else if (positiveRatio >= 40) {
-                    recommendationMsg = 'Tu relación tiene aspectos positivos y áreas de mejora. 💭 Considera hablar abiertamente sobre lo que te molesta.';
-                } else {
-                    recommendationMsg = 'Parece que hay desafíos en esta relación. 🤔 Podría ser útil buscar apoyo o tener una conversación honesta sobre tus sentimientos.';
-                }
-
-                document.getElementById('recommendation-text').textContent = recommendationMsg;
-                document.getElementById('recommendation').style.display = 'block';
-            }
-
-            document.getElementById('analysis-result').style.display = 'block';
         }
 
         // ========== UTILIDADES ==========
@@ -2936,28 +2773,6 @@
             if (taskCountEl) taskCountEl.textContent = `${completedTasks}/${totalTasks}`;
             if (emotionCountEl) emotionCountEl.textContent = appData.emotions.length;
             if (progressFillEl) progressFillEl.style.width = `${progressPercentage}%`;
-        }
-
-        function populatePersonSelects() {
-            const personSelect = document.getElementById('person-select');
-            const analysisSelect = document.getElementById('analysis-person');
-
-            // Limpiar opciones excepto la primera
-            while (personSelect.children.length > 1) personSelect.removeChild(personSelect.lastChild);
-            while (analysisSelect.children.length > 1) analysisSelect.removeChild(analysisSelect.lastChild);
-
-            // Agregar personas
-            appData.people.forEach(person => {
-                const option1 = document.createElement('option');
-                option1.value = person.name;
-                option1.textContent = person.name;
-                personSelect.appendChild(option1);
-
-                const option2 = document.createElement('option');
-                option2.value = person.name;
-                option2.textContent = person.name;
-                analysisSelect.appendChild(option2);
-            });
         }
 
         function formatDate(dateString) {
@@ -3775,13 +3590,6 @@
         }
 
         // ========== EVENT LISTENERS ADICIONALES ==========
-        // Emoción tags (página inicio)
-        document.querySelectorAll('#page-inicio .emotion-tag').forEach(tag => {
-            tag.addEventListener('click', function() {
-                this.classList.toggle('active');
-            });
-        });
-
         // Emoción tags (página bienestar)
         document.querySelectorAll('#page-bienestar .emotion-tag').forEach(tag => {
             tag.addEventListener('click', function() {
