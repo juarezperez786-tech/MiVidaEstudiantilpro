@@ -2332,9 +2332,10 @@
                 </div>
             `).join('');
 
-            // Agregar event listeners a los checkboxes
-            document.querySelectorAll('.task-checkbox').forEach(checkbox => {
-                checkbox.addEventListener('change', function() {
+            // Agregar event listeners a los checkboxes usando delegación de eventos
+            container.querySelectorAll('.task-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', function(e) {
+                    e.stopPropagation();
                     const taskId = parseInt(this.getAttribute('data-id'));
                     toggleTaskCompletion(taskId);
                 });
